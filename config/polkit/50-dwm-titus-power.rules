@@ -1,0 +1,18 @@
+// dwm-titus (dev, personal): let the active local desktop user in wheel
+// power off, reboot or suspend from the panel even when other sessions
+// (for example SSH logins) are open. Without this, logind asks for a
+// password that the panel cannot show, and the action fails.
+// Install: sudo install -m 644 50-dwm-titus-power.rules /etc/polkit-1/rules.d/
+// Undo:    sudo rm /etc/polkit-1/rules.d/50-dwm-titus-power.rules
+polkit.addRule(function(action, subject) {
+    var ids = [
+        "org.freedesktop.login1.power-off-multiple-sessions",
+        "org.freedesktop.login1.reboot-multiple-sessions",
+        "org.freedesktop.login1.suspend-multiple-sessions",
+        "org.freedesktop.login1.hibernate-multiple-sessions"
+    ];
+    if (ids.indexOf(action.id) >= 0 && subject.local && subject.active
+            && subject.isInGroup("wheel")) {
+        return polkit.Result.YES;
+    }
+});
