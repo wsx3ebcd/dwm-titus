@@ -93,6 +93,7 @@ PanelWindow {
     required property var powerModel
     required property var powerMenuModel
     required property bool primaryPanel
+    property bool themeReady: false
 
     implicitHeight: Theme.panelHeight
     color: "transparent"
@@ -114,7 +115,8 @@ PanelWindow {
         anchors.rightMargin: Theme.panelEdgeMargin
         anchors.topMargin: Theme.panelMargin
         anchors.bottomMargin: Theme.panelMargin
-        opacity: 1.0
+        opacity: root.themeReady ? 1.0 : 0.0
+        Behavior on opacity { NumberAnimation { duration: 150 } }
         color: Theme.barBackground
         border.color: "transparent"
         border.width: 0

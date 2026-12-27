@@ -1324,6 +1324,7 @@ ShellRoot {
             powerMenuModel: powerMenuModel
             updateCenterModel: updateCenterModel
             primaryPanel: modelData === Quickshell.screens[0]
+            themeReady: appearanceModel.snapshotParsed
             onPopupRequested: (panel, popupId) => root.requestPanelPopup(panel, popupId)
             onSettingsSectionRequested: (panel, section) => root.runCommandMenuAction("settings", "select", section, panel.screen)
         }
