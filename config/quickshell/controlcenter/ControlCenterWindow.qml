@@ -108,7 +108,7 @@ ClickAwayPopup {
     targetWindow: panelWindow
     popupX: Theme.controlCenterX
     popupY: Theme.panelHeight
-    popupWidth: cardWidth
+    popupWidth: panelWindow ? Math.min(cardWidth, panelWindow.width) : cardWidth
     popupHeight: Math.min(controlCard.implicitHeight, maximumHeight)
     onDismissed: controlCenterModel.close()
 

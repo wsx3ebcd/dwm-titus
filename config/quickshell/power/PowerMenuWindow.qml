@@ -11,7 +11,6 @@ ClickAwayPopup {
     required property var panelWindow
 
     readonly property int cardWidth: Theme.controlCenterWidth
-    readonly property int edgeMargin: Theme.rowSpacing
     readonly property string actionOrigin: powerMenuModel.anchorSource || "panel"
     readonly property bool ownsConfirmation: powerMenuModel.confirming
         && powerMenuModel.confirmationOrigin === actionOrigin
@@ -22,11 +21,11 @@ ClickAwayPopup {
 
     visible: panelWindow !== null && panelWindow.screen !== null && powerMenuModel.visible
     targetWindow: panelWindow
-    popupWidth: cardWidth
+    popupWidth: panelWindow ? Math.min(cardWidth, panelWindow.width) : cardWidth
     popupHeight: powerCard.implicitHeight
     popupX: powerMenuModel.anchorSource === "controlcenter"
         ? Theme.controlCenterX
-        : (panelWindow ? Math.max(edgeMargin, panelWindow.width - cardWidth - edgeMargin) : edgeMargin)
+        : (panelWindow ? Math.max(0, panelWindow.width - popupWidth) : 0)
     popupY: Theme.panelHeight
     onDismissed: powerMenuModel.close(root.actionOrigin)
 

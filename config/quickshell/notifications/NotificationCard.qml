@@ -15,7 +15,14 @@ Rectangle {
     Layout.fillWidth: true
     Layout.preferredHeight: Math.max(Theme.scaledSize(82), content.implicitHeight + Theme.scaledSize(28))
 
-    opacity: 1.0
+    // Fade+scale in when a notification appears.
+    property real shown: 0
+    Component.onCompleted: shown = 1
+    Behavior on shown {
+        NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+    }
+    opacity: shown
+    scale: 0.97 + 0.03 * shown
     radius: Theme.popupRadius
     color: item.urgency === NotificationUrgency.Critical ? Theme.dangerSurface : Theme.surface
     border.color: item.urgency === NotificationUrgency.Critical ? Theme.danger : Theme.popupBorder

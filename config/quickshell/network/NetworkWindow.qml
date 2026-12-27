@@ -13,15 +13,14 @@ ClickAwayPopup {
 
     readonly property int cardWidth: Theme.scaledSize(620)
     readonly property int cardHeight: Theme.scaledSize(680)
-    readonly property int edgeMargin: Theme.rowSpacing
 
     visible: panelWindow !== null && panelWindow.screen !== null
         && networkModel.visible && !networkModel.promptVisible
     grabFocus: !networkModel.promptVisible
     targetWindow: panelWindow
-    popupWidth: cardWidth
+    popupWidth: panelWindow ? Math.min(cardWidth, panelWindow.width) : cardWidth
     popupHeight: cardHeight
-    popupX: panelWindow ? Math.max(edgeMargin, panelWindow.width - cardWidth - edgeMargin) : edgeMargin
+    popupX: panelWindow ? Math.max(0, panelWindow.width - popupWidth) : 0
     popupY: Theme.panelHeight
     onDismissed: networkModel.close()
 

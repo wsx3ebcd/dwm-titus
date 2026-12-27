@@ -12,7 +12,6 @@ ClickAwayPopup {
 
     readonly property int cardWidth: Theme.scaledSize(360)
     readonly property int cardHeight: Math.max(Theme.scaledSize(560), audioColumn.implicitHeight + Theme.popupPadding * 2)
-    readonly property int edgeMargin: Theme.rowSpacing
     readonly property int contentSpacing: Theme.popupSpacing
     readonly property int rowSpacing: Theme.rowSpacing
     readonly property int actionButtonHeight: Theme.compactButtonHeight
@@ -23,9 +22,9 @@ ClickAwayPopup {
 
     visible: panelWindow !== null && panelWindow.screen !== null && controlsModel.visible
     targetWindow: panelWindow
-    popupWidth: cardWidth
+    popupWidth: panelWindow ? Math.min(cardWidth, panelWindow.width) : cardWidth
     popupHeight: cardHeight
-    popupX: panelWindow ? Math.max(edgeMargin, panelWindow.width - cardWidth - edgeMargin) : edgeMargin
+    popupX: panelWindow ? Math.max(0, panelWindow.width - popupWidth) : 0
     popupY: Theme.panelHeight
     onDismissed: controlsModel.close()
 

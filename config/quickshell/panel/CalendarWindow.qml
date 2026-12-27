@@ -10,7 +10,7 @@ ClickAwayPopup {
     required property var panelWindow
     visible: root.model.visible && root.panelWindow !== null
     targetWindow: root.panelWindow
-    popupWidth: Theme.scaledSize(350)
+    popupWidth: panelWindow ? Math.min(Theme.scaledSize(350), panelWindow.width) : Theme.scaledSize(350)
     popupHeight: calendarColumn.implicitHeight + Theme.popupPadding * 2
     popupX: panelWindow ? (panelWindow.width - popupWidth) / 2 : 0
     onDismissed: root.model.close()

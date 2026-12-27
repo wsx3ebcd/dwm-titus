@@ -15,11 +15,11 @@ ClickAwayPopup {
 
     visible: panelWindow !== null && panelWindow.screen !== null && bluetoothModel.visible
     targetWindow: panelWindow
-    popupWidth: cardWidth
+    popupWidth: panelWindow ? Math.min(cardWidth, panelWindow.width) : cardWidth
     popupHeight: cardHeight
     popupX: panelWindow
-        ? Math.max(Theme.rowSpacing, panelWindow.width - cardWidth - Theme.rowSpacing)
-        : Theme.rowSpacing
+        ? Math.max(0, panelWindow.width - popupWidth)
+        : 0
     popupY: Theme.panelHeight
     onDismissed: bluetoothModel.close()
 

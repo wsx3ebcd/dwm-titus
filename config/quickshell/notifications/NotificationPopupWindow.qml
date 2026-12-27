@@ -12,8 +12,8 @@ PopupWindow {
     required property var panelWindow
 
     readonly property int popupWidth: Math.min(Theme.scaledSize(400),
-        panelWindow ? Math.max(1, panelWindow.width - edgeMargin * 2) : Theme.scaledSize(400))
-    readonly property int edgeMargin: Theme.rowSpacing
+        panelWindow ? Math.max(1, panelWindow.width) : Theme.scaledSize(400))
+    readonly property int edgeMargin: 0
 
     visible: panelWindow !== null && panelWindow.screen !== null
         && notificationModel.notifications.length > 0
@@ -22,9 +22,7 @@ PopupWindow {
         panelWindow && panelWindow.screen
             ? Math.max(1, panelWindow.screen.height - Theme.panelHeight - edgeMargin) : 1)
     anchor.window: panelWindow
-    anchor.rect.x: panelWindow
-        ? Math.max(edgeMargin, panelWindow.width - popupWidth - edgeMargin)
-        : edgeMargin
+    anchor.rect.x: panelWindow ? Math.max(0, panelWindow.width - popupWidth) : 0
     anchor.rect.y: Theme.panelHeight
     color: Theme.transparent
 
@@ -43,7 +41,12 @@ PopupWindow {
             id: notificationsColumn
 
             width: viewport.width
-            opacity: 1.0
+            property real shown: root.visible ? 1 : 0
+            Behavior on shown {
+                NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+            }
+            opacity: shown
+            scale: 0.97 + 0.03 * shown
             spacing: Theme.spacingLg
 
             Repeater {
