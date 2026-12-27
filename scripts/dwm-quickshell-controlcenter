@@ -1543,10 +1543,12 @@ theme_set() {
 		DWM_APPEARANCE_MANAGED_THEMES_FILE=$theme_managed_source \
 		DWM_APPEARANCE_PICOM_HELPER=/bin/true \
 		DWM_APPEARANCE_CURSOR_HELPER=/bin/true \
+		DWM_APPEARANCE_RELOAD_HELPER=/bin/true \
 			"$theme_helper" apply "$name" >/dev/null || return 1
 	else
 		DWM_APPEARANCE_PICOM_HELPER=/bin/true \
 		DWM_APPEARANCE_CURSOR_HELPER=/bin/true \
+		DWM_APPEARANCE_RELOAD_HELPER=/bin/true \
 			"$theme_helper" apply "$name" >/dev/null || return 1
 	fi
 
