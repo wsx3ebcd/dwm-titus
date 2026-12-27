@@ -573,7 +573,7 @@ PanelWindow {
         anchorWindow: root
         anchorItem: logoButton
         label: "Control Center"
-        anchorY: Theme.panelHeight
+        anchorY: Theme.panelHeight + Theme.spacingMd
     }
 
     PanelTooltip {
@@ -581,7 +581,7 @@ PanelWindow {
         anchorWindow: root
         anchorItem: batteryPill
         label: root.dualBatteryLabel
-        anchorY: Theme.panelHeight
+        anchorY: Theme.panelHeight + Theme.spacingMd
         rightAligned: true
     }
 
@@ -590,7 +590,7 @@ PanelWindow {
         anchorWindow: root
         anchorItem: keyboardMouse
         label: root.state.keyboardSummary() + " - click: next layout, right-click: input settings"
-        anchorY: Theme.panelHeight
+        anchorY: Theme.panelHeight + Theme.spacingMd
         rightAligned: true
     }
 
@@ -599,7 +599,7 @@ PanelWindow {
         anchorWindow: root
         anchorItem: bluetoothMouse
         label: root.bluetoothModel.statusText
-        anchorY: Theme.panelHeight
+        anchorY: Theme.panelHeight + Theme.spacingMd
         rightAligned: true
     }
 
@@ -608,7 +608,7 @@ PanelWindow {
         anchorWindow: root
         anchorItem: networkMouse
         label: root.networkModel.statusText
-        anchorY: Theme.panelHeight
+        anchorY: Theme.panelHeight + Theme.spacingMd
         rightAligned: true
     }
 
@@ -617,7 +617,7 @@ PanelWindow {
         anchorWindow: root
         anchorItem: controlsMouse
         label: root.controlsModel.volumeDisplayText
-        anchorY: Theme.panelHeight
+        anchorY: Theme.panelHeight + Theme.spacingMd
         rightAligned: true
     }
 
@@ -626,7 +626,7 @@ PanelWindow {
         anchorWindow: root
         anchorItem: powerMouse
         label: "Power"
-        anchorY: Theme.panelHeight
+        anchorY: Theme.panelHeight + Theme.spacingMd
         rightAligned: true
     }
 
@@ -635,7 +635,7 @@ PanelWindow {
         anchorWindow: root
         anchorItem: screenshotButton
         label: "Screenshot to clipboard (Super+Ctrl+P)"
-        anchorY: Theme.panelHeight
+        anchorY: Theme.panelHeight + Theme.spacingMd
         rightAligned: true
     }
 }
