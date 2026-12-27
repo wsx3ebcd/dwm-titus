@@ -33,9 +33,9 @@ Rectangle {
     property bool dismissing: false
     Component.onCompleted: shown = 1
     Behavior on shown {
-        NumberAnimation { duration: Theme.reducedMotion ? 0 : 250; easing.type: Easing.OutCubic }
+        NumberAnimation { duration: Theme.reducedMotion ? 0 : 300; easing.type: Easing.OutQuad }
     }
-    transform: Translate { x: (1 - root.shown) * (root.width + 20) }
+    transform: Translate { x: (1 - root.shown) * 60 }
     opacity: shown
     radius: Theme.popupRadius
     color: item.urgency === NotificationUrgency.Critical ? Theme.dangerSurface : Theme.surface
