@@ -41,12 +41,6 @@ PopupWindow {
             id: notificationsColumn
 
             width: viewport.width
-            property real shown: root.visible ? 1 : 0
-            Behavior on shown {
-                NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
-            }
-            opacity: shown
-            scale: 0.97 + 0.03 * shown
             spacing: Theme.spacingXxs
 
             Repeater {

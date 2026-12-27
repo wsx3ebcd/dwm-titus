@@ -27,22 +27,15 @@ Rectangle {
     Layout.fillWidth: true
     Layout.preferredHeight: Math.max(Theme.scaledSize(82), content.implicitHeight + Theme.scaledSize(28))
 
-    // Slide in from right, staggered by position in the list.
+    // Slide in from right on creation. Each card animates once.
     property real slideIn: 0
     property bool dismissing: false
-    property int notificationIndex: index !== undefined ? index : 0
-    Component.onCompleted: slideDelayTimer.start()
-    Timer {
-        id: slideDelayTimer
-        interval: root.notificationIndex * 80
-        repeat: false
-        onTriggered: root.slideIn = 1
-    }
+    Component.onCompleted: slideIn = 1
     Behavior on slideIn {
-        NumberAnimation { duration: Theme.reducedMotion ? 0 : 220; easing.type: Easing.OutCubic }
+        NumberAnimation { duration: Theme.reducedMotion ? 0 : 250; easing.type: Easing.OutCubic }
     }
     transform: Translate { x: (1 - root.slideIn) * (root.width + 20) }
-    opacity: slideIn
+    opacity: Math.min(1, slideIn * 2)
     clip: false
     radius: Theme.popupRadius
     color: item.urgency === NotificationUrgency.Critical ? Theme.dangerSurface : Theme.surface
