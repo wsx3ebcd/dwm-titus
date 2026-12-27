@@ -14,8 +14,8 @@ title = "Alacritty"
 decorations = "none"
 blur = true
 opacity = 0.9
-padding.x = 10
-padding.y = 10
+padding.x = 0
+padding.y = 0
 
 [window.dimensions]
 columns = 100
