@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Io
 import qs.core
 
 pragma ComponentBehavior: Bound
@@ -35,6 +36,25 @@ PanelWindow {
     }
 
     required property var state
+
+    // Dual battery label for ThinkPads (BAT0 + BAT1)
+    property string dualBatteryLabel: root.powerModel.batteryPercent.toString() + "% - " + root.powerModel.batteryStatus
+    Timer {
+        id: batteryLabelTimer
+        interval: 10000
+        running: root.powerModel.batteryAvailable
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: batteryLabelProcess.running = true
+    }
+    Process {
+        id: batteryLabelProcess
+        command: ["bash", "-c", "for b in /sys/class/power_supply/BAT*; do [ -d \"$b\" ] || continue; n=$(basename \"$b\"); c=$(cat \"$b/capacity\" 2>/dev/null); s=$(cat \"$b/status\" 2>/dev/null); printf \"%s: %s%% (%s)  \" \"$n\" \"$c\" \"$s\"; done"]
+        onExited: function(code, status) {
+            if (batteryLabelProcess.stdout.trim().length > 0)
+                root.dualBatteryLabel = batteryLabelProcess.stdout.trim();
+        }
+    }
     required property var clock
     required property var updateCenterModel
     required property var networkModel
@@ -507,7 +527,7 @@ PanelWindow {
         visible: root.powerModel.batteryAvailable && batteryMouse.containsMouse
         anchorWindow: root
         anchorItem: batteryPill
-        label: root.powerModel.batteryPercent.toString() + "% - " + root.powerModel.batteryStatus
+        label: root.powerModel.batteryDetail.indexOf("ThinkPad") >= 0 ? root.batteryDualLabel() : root.powerModel.batteryPercent.toString() + "% - " + root.powerModel.batteryStatus
         anchorY: Theme.panelHeight
         rightAligned: true
     }
