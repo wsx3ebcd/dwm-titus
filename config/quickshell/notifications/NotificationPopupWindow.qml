@@ -75,6 +75,8 @@ PopupWindow {
         id: viewport
         objectName: "notificationViewport"
         anchors.fill: parent
+        // One screen pixel more on the right: dwm's window border uses the last column.
+        anchors.rightMargin: 1 / Theme.nativeScale
         contentWidth: width
         contentHeight: notificationsColumn.implicitHeight
         clip: true

@@ -48,10 +48,13 @@ PopupWindow {
         // Side margin = the gap under the bar, measured in real screen pixels.
         readonly property real dpr: Theme.nativeScale
         readonly property real sideMargin: (Math.round(root.windowTop * dpr) - Math.round(root.panelOffset * dpr)) / dpr
+        // dwm draws the focused window's 1px border on the last screen column,
+        // which eats the right gap. One extra screen pixel there evens it out.
+        readonly property real rightMargin: sideMargin + 1 / dpr
         function snap(v) { return Math.round(v * dpr) / dpr; }
-        x: snap(Math.max(sideMargin, Math.min(root.popupX, root.width - width - sideMargin)))
+        x: snap(Math.max(sideMargin, Math.min(root.popupX, root.width - width - rightMargin)))
         y: Math.floor(Math.max(0, Math.min(root.popupY - root.panelOffset, root.height - height)) / root.grid) * root.grid
-        width: Math.floor(Math.min(root.popupWidth, root.width - sideMargin * 2) * dpr) / dpr
+        width: Math.floor(Math.min(root.popupWidth, root.width - sideMargin - rightMargin) * dpr) / dpr
         height: Math.floor(Math.min(Math.ceil(root.popupHeight / root.grid) * root.grid, root.height) / root.grid) * root.grid
         contentWidth: width
         contentHeight: Math.max(height, root.popupHeight)
