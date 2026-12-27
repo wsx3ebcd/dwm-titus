@@ -202,7 +202,7 @@ Singleton {
     readonly property int panelGap: spacingSm
     readonly property int popupMargin: popupPadding
     readonly property int popupSpacing: spacingXxl
-    readonly property int controlCenterX: scaledSize(6)
+    readonly property int controlCenterX: 0
     readonly property int controlCenterWidth: scaledSize(276)
     readonly property int rowSpacing: spacingXl
     readonly property int listSpacing: spacingSm
