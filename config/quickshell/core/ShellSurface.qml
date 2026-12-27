@@ -14,7 +14,7 @@ BorderSurface {
 
     color: Theme.popupBackground
     radius: Theme.popupRadius
-    borderSpec: Border.flat(Theme.popupBorder, Theme.controlBorderWidth)
+    borderSpec: Border.flat(Theme.popupBorder, Theme.popupBorderWidth)
     // Off by default: popup viewports clip, so an outer shadow would not show.
     // Set to Shadow.spec(0.25, 16, 4) on a surface that is not clipped.
     shadowSpec: null

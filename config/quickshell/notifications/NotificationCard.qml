@@ -40,7 +40,7 @@ Rectangle {
     radius: Theme.popupRadius
     color: item.urgency === NotificationUrgency.Critical ? Theme.dangerSurface : Theme.surface
     border.color: item.urgency === NotificationUrgency.Critical ? Theme.danger : Theme.popupBorder
-    border.width: 1
+    border.width: Theme.popupBorderWidth
 
     property bool hovered: bodyMouse.containsMouse
 
