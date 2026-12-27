@@ -1537,11 +1537,15 @@ theme_set() {
 		printf 'dwm-settings-theme is unavailable\n' >&2
 		return 1
 	fi
+	# Skip picom reload on color-only theme switch (no picom config changes).
+	# This removes one of the two screen blinks during theme change.
 	if [ -n "$theme_managed_source" ]; then
 		DWM_APPEARANCE_MANAGED_THEMES_FILE=$theme_managed_source \
+		DWM_APPEARANCE_PICOM_HELPER=/bin/true \
 			"$theme_helper" apply "$name" >/dev/null || return 1
 	else
-		"$theme_helper" apply "$name" >/dev/null || return 1
+		DWM_APPEARANCE_PICOM_HELPER=/bin/true \
+			"$theme_helper" apply "$name" >/dev/null || return 1
 	fi
 
 	notify "Theme changed" "$name"
