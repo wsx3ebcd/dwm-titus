@@ -15,15 +15,25 @@ RowLayout {
     implicitHeight: Theme.menuHeaderHeight
     spacing: Theme.spacingLg
 
-    UiText {
+    Rectangle {
         visible: root.showBack
-        text: "\uf053  Back"
-        font.family: Theme.iconFontFamily
-        color: backMouse.containsMouse ? Theme.menuActionText : Theme.menuMutedText
+        Layout.preferredWidth: Theme.closeButtonSize - Theme.listSpacing
+        Layout.preferredHeight: Theme.closeButtonSize - Theme.listSpacing
+        radius: Theme.controlRadius
+        color: backMouse.containsMouse ? Theme.controlHoverFill : Theme.transparent
+        border.color: backMouse.containsMouse ? Theme.controlHoverBorder : Theme.transparent
+        border.width: Theme.controlBorderWidth
+
+        Text {
+            anchors.centerIn: parent
+            text: "\uf053"
+            font.family: Theme.iconFontFamily
+            font.pixelSize: Theme.panelFontSize
+            color: backMouse.containsMouse ? Theme.controlHoverText : Theme.menuMutedText
+        }
 
         MouseArea {
             id: backMouse
-
             anchors.fill: parent
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
