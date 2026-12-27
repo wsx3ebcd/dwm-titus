@@ -18,8 +18,8 @@ Rectangle {
     opacity: 1.0
     radius: Theme.popupRadius
     color: item.urgency === NotificationUrgency.Critical ? Theme.dangerSurface : Theme.surface
-    border.color: item.urgency === NotificationUrgency.Critical ? Theme.danger : Theme.popupBorder
-    border.width: Theme.controlBorderWidth
+    border.color: "transparent"
+    border.width: 0
 
     Timer {
         interval: Math.max(1, root.item.timeoutMs)
