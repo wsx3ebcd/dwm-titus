@@ -13,10 +13,17 @@ PanelPill {
 
     IconText {
         anchors.centerIn: parent
-        // nf-md-scissors_cutting — a selection/snip icon
         text: "󰆐"
         color: Theme.textStrong
         font.pixelSize: Theme.scaledFontSize(14 * 1.1, 8)
+    }
+
+    // Small delay so the panel hover clears before maim starts
+    Timer {
+        id: delayTimer
+        interval: 150
+        repeat: false
+        onTriggered: screenshotProcess.running = true
     }
 
     Process {
@@ -29,6 +36,6 @@ PanelPill {
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onClicked: screenshotProcess.running = true
+        onClicked: delayTimer.start()
     }
 }
