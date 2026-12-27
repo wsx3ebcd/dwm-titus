@@ -23,7 +23,7 @@ PopupWindow {
             ? Math.max(1, panelWindow.screen.height - Theme.panelHeight - edgeMargin) : 1)
     anchor.window: panelWindow
     anchor.rect.x: panelWindow ? Math.max(0, panelWindow.width - popupWidth) : 0
-    anchor.rect.y: Theme.panelHeight + Theme.spacingSm
+    anchor.rect.y: Theme.panelHeight + Theme.spacingXxs
     color: Theme.transparent
 
     Flickable {
@@ -47,7 +47,7 @@ PopupWindow {
             }
             opacity: shown
             scale: 0.97 + 0.03 * shown
-            spacing: Theme.spacingSm
+            spacing: Theme.spacingXxs
 
             Repeater {
                 model: root.notificationModel.notifications
