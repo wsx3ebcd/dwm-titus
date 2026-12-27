@@ -52,7 +52,7 @@ window {
 
 #user_combobox {
   min-height: 56px;
-  margin: 0;
+  margin: 0 0 8px 0;
   padding: 0;
 }
 
@@ -119,12 +119,13 @@ entry:focus,
 }
 
 /* Vertical rhythm, top to bottom: picker, username, password, buttons.
-   14px between each. The username entry is hidden for a listed user, so the
-   password margin alone keeps the gap there. */
+   GtkGrid row_spacing (6px, set in the .ui, not CSS) adds to these margins.
+   GtkGrid ignores rows whose only child is hidden, so hiding the username
+   entry does not double the gap; no CSS row-spacing exists to reset. */
 #username_entry,
 #password_entry,
 #prompt_entry {
-  margin-top: 14px;
+  margin-top: 8px;
 }
 
 /* Password bullets follow font-size: 3x bigger than the 23px text. GTK 3 has
@@ -182,8 +183,10 @@ button label {
 /* Button row (GtkBox box2): the greeter packs Cancel at the START (left edge)
    and Log In at the END, and CSS cannot change packing. So Cancel gets a fixed
    left margin that parks it just left of Log In. Math, with #login_box
-   min-width 620 and 24px row margins: row = 572px = margin + 110 (Cancel)
-   + 12 (gap) + 130 (Log In), so margin = 320px. Change one, change all.
+   min-width 620 and 24px row margins: row = 572px. GTK 3 min-width is the
+   content box, so real widths add padding (2x12) and border (2x1): Cancel
+   110 -> 136, Log In 130 -> 156. 572 - 156 - 12 (gap) - 136 = 268px margin
+   (a 320px margin earlier hid Cancel under Log In). Change one, change all.
    Scoped to #login_box: the power dialog has its own #cancel_button. */
 #login_box #login_button {
   margin-top: 14px;
@@ -194,7 +197,7 @@ button label {
 #login_box #cancel_button {
   min-width: 110px;
   min-height: 52px;
-  margin: 14px 0 0 320px;
+  margin: 14px 0 0 268px;
   padding: 0 12px;
   font-size: 17px;
   background-color: transparent;
@@ -433,4 +436,129 @@ tooltip label {
   background-color: @login_field;
   color: @login_fg;
   border: 1px solid @login_border;
+}
+
+/* ---- :backdrop twins -------------------------------------------------
+   The greeter window is never focused, so Adwaita applies :backdrop rules
+   that grey out every colour above. Each coloured element repeats here. */
+window:backdrop,
+#login_window:backdrop,
+#login_window:backdrop label,
+#login_window label:backdrop {
+  color: @login_fg;
+}
+
+#user_combobox:backdrop,
+#user_combobox button:backdrop,
+#user_combobox cellview:backdrop,
+#user_combobox arrow:backdrop {
+  color: @login_fg;
+  background-color: transparent;
+  background-image: none;
+  border: 0;
+  box-shadow: none;
+}
+
+entry:backdrop,
+#username_entry:backdrop,
+#password_entry:backdrop,
+#prompt_entry:backdrop {
+  color: @login_fg;
+  background-color: @login_field;
+  background-image: none;
+  border: 1px solid @login_border;
+  box-shadow: none;
+}
+
+entry:backdrop:focus,
+#username_entry:backdrop:focus,
+#password_entry:backdrop:focus,
+#prompt_entry:backdrop:focus {
+  border-color: @login_accent;
+}
+
+#login_box #login_button,
+#login_box #login_button:backdrop,
+#login_button:backdrop {
+  background-color: @login_accent;
+  background-image: none;
+  color: @login_bg;
+  border: 1px solid @login_accent;
+  box-shadow: none;
+  text-shadow: none;
+}
+
+#login_box #login_button:hover,
+#login_box #login_button:hover:backdrop,
+#login_box #login_button:focus:backdrop,
+#login_button:hover:backdrop {
+  background-color: #7aaeff;
+  border-color: #7aaeff;
+}
+
+#login_box #login_button label,
+#login_box #login_button:backdrop label {
+  color: @login_bg;
+}
+
+#login_box #cancel_button,
+#login_box #cancel_button:backdrop {
+  background-color: transparent;
+  background-image: none;
+  color: #c4ceda;
+  border: 1px solid #4a6382;
+  box-shadow: none;
+  text-shadow: none;
+}
+
+#login_box #cancel_button:hover,
+#login_box #cancel_button:hover:backdrop,
+#login_box #cancel_button:focus:backdrop {
+  background-color: rgba(94, 156, 255, 0.12);
+  color: #ffffff;
+  border-color: @login_accent;
+}
+
+#login_box #cancel_button label,
+#login_box #cancel_button:backdrop label {
+  color: inherit;
+}
+
+/* Failed login: GtkInfoBar #greeter_infobar holding #message_label. */
+#greeter_infobar,
+#greeter_infobar:backdrop,
+infobar,
+infobar:backdrop,
+infobar.info,
+infobar.warning,
+infobar.error,
+infobar.question,
+infobar.other {
+  margin: 8px 24px 0 24px;
+  padding: 0;
+  background-color: rgba(52, 20, 26, 0.92);
+  background-image: none;
+  border: 1px solid #7a2e3a;
+  border-radius: 12px;
+  box-shadow: none;
+  text-shadow: none;
+}
+
+#greeter_infobar revealer,
+#greeter_infobar box,
+#greeter_infobar > revealer > box {
+  background-color: transparent;
+  background-image: none;
+  border: 0;
+  box-shadow: none;
+}
+
+#message_label,
+#message_label:backdrop,
+#greeter_infobar label,
+#greeter_infobar label:backdrop {
+  margin: 10px 16px;
+  color: #ff9aa8;
+  font-size: 16px;
+  font-weight: 600;
 }
