@@ -22,7 +22,7 @@ PopupWindow {
         panelWindow && panelWindow.screen
             ? Math.max(1, panelWindow.screen.height - Theme.panelHeight - edgeMargin) : 1)
     anchor.window: panelWindow
-    anchor.rect.x: panelWindow ? Math.max(0, panelWindow.width - popupWidth - Theme.spacingXxs) : 0
+    anchor.rect.x: panelWindow ? Math.max(0, Math.floor((panelWindow.width - popupWidth - 4) / 4) * 4) : 0
     anchor.rect.y: Theme.panelHeight + Theme.spacingXxs
     color: Theme.transparent
 

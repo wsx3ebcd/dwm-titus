@@ -191,7 +191,7 @@ Singleton {
     readonly property int controlPaddingX: scaledSize(9)
     readonly property int controlBorderWidth: highContrast ? 2 : 1
     // Outer border of popups and notifications. 2px stays even at 1.25x scale.
-    readonly property int popupBorderWidth: 2
+    readonly property int popupBorderWidth: 1
     readonly property int controlFocusBorderWidth: controlBorderWidth
     readonly property int controlRadius: scaledSize(6)
     readonly property int menuHeaderHeight: scaledSize(26)

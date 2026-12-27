@@ -37,14 +37,18 @@ PopupWindow {
         id: viewport
         objectName: "popupViewport"
 
-        // Same small gap as notifications: below the bar and from each screen edge.
-        readonly property int edgeGap: Theme.spacingXxs
-        x: Math.max(edgeGap, Math.min(root.popupX, root.width - width - edgeGap))
-        y: Math.max(edgeGap, Math.min(root.popupY - root.panelOffset + edgeGap, root.height - height - edgeGap))
-        width: Math.min(root.popupWidth, root.width - edgeGap * 2)
-        height: Math.min(root.popupHeight, root.height - edgeGap * 2)
-        contentWidth: root.popupWidth
-        contentHeight: root.popupHeight
+        // Outer margin, not padding: the gap sits outside the border. Size and
+        // place the card on a 4px grid so its 1px border lands on whole screen
+        // pixels at 1x, 1.25x, 1.5x and 2x scale (X11 at 120 DPI is 1.25x).
+        readonly property int grid: 4
+        readonly property int sideMargin: 4
+        readonly property int topMargin: Math.ceil((root.panelOffset + Theme.spacingXxs) / grid) * grid - root.panelOffset
+        x: Math.floor(Math.max(sideMargin, Math.min(root.popupX, root.width - width - sideMargin)) / grid) * grid
+        y: Math.max(topMargin, Math.min(root.popupY - root.panelOffset + topMargin, root.height - height - topMargin))
+        width: Math.floor(Math.min(root.popupWidth, root.width - sideMargin * 2) / grid) * grid
+        height: Math.ceil(Math.min(root.popupHeight, root.height - topMargin * 2) / grid) * grid
+        contentWidth: width
+        contentHeight: Math.max(height, root.popupHeight)
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         flickableDirection: Flickable.AutoFlickIfNeeded
@@ -54,8 +58,8 @@ PopupWindow {
         Item {
             id: popupHost
 
-            width: root.popupWidth
-            height: root.popupHeight
+            width: viewport.width
+            height: Math.max(viewport.height, root.popupHeight)
             opacity: 1.0
 
             MouseArea {
