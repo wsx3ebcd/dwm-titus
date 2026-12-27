@@ -35,7 +35,7 @@ Singleton {
     // Semantic shell roles. Keep these derived from the existing dwm palette
     // so hot-reloaded themes remain the single source of color state.
     readonly property string popupBackground: bg
-    readonly property string popupBorder: highContrast ? textStrong : borderStrong
+    readonly property string popupBorder: highContrast ? textStrong : border
     readonly property string popupText: text
     readonly property string menuBackground: bg
     readonly property string menuText: dark ? text : readableTextOnSurfaces(text, [menuBackground, menuHoverBackground])

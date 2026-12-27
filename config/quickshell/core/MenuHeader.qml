@@ -21,7 +21,7 @@ RowLayout {
         Layout.preferredHeight: Theme.closeButtonSize - Theme.listSpacing
         radius: Theme.controlRadius
         color: backMouse.containsMouse ? Theme.controlHoverFill : Theme.transparent
-        border.color: backMouse.containsMouse ? Theme.controlHoverBorder : Theme.transparent
+        border.color: backMouse.containsMouse ? Theme.controlHoverBorder : Theme.controlNormalBorder
         border.width: Theme.controlBorderWidth
 
         Text {
