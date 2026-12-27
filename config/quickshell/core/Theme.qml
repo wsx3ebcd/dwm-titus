@@ -35,7 +35,8 @@ Singleton {
     // Semantic shell roles. Keep these derived from the existing dwm palette
     // so hot-reloaded themes remain the single source of color state.
     readonly property string popupBackground: bg
-    readonly property string popupBorder: highContrast ? textStrong : border
+    // Visible but quiet: 40% of the way from the theme border to its accent border.
+    readonly property string popupBorder: highContrast ? textStrong : mixColor(border, borderStrong, 0.4)
     readonly property string popupText: text
     readonly property string menuBackground: bg
     readonly property string menuText: dark ? text : readableTextOnSurfaces(text, [menuBackground, menuHoverBackground])
@@ -60,6 +61,14 @@ Singleton {
     readonly property string controlDisabledFill: barBackground
     readonly property string controlDisabledBorder: highContrast ? textStrong : border
     readonly property string controlDisabledText: textMuted
+
+    function mixColor(a, b, t) {
+        return "#" + [1, 3, 5].map(function(offset) {
+            const x = parseInt(a.slice(offset, offset + 2), 16);
+            const y = parseInt(b.slice(offset, offset + 2), 16);
+            return Math.round(x + (y - x) * t).toString(16).padStart(2, "0");
+        }).join("");
+    }
 
     function luminance(color) {
         const channels = [1, 3, 5].map(function(offset) {
