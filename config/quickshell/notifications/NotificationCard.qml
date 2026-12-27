@@ -27,15 +27,15 @@ Rectangle {
     Layout.fillWidth: true
     Layout.preferredHeight: Math.max(Theme.scaledSize(82), content.implicitHeight + Theme.scaledSize(28))
 
-    // Quick fade in. The notification model replaces the whole JS array
-    // on every add/remove, so QML recreates all delegates. A fast fade
-    // (120ms) hides the recreation; a slide would replay on every card.
+    // Slide in from right, slide out to right.
+    // ListModel keeps delegates stable so this only plays once per card.
     property real shown: 0
     property bool dismissing: false
     Component.onCompleted: shown = 1
     Behavior on shown {
-        NumberAnimation { duration: Theme.reducedMotion ? 0 : 120; easing.type: Easing.OutCubic }
+        NumberAnimation { duration: Theme.reducedMotion ? 0 : 250; easing.type: Easing.OutCubic }
     }
+    transform: Translate { x: (1 - root.shown) * (root.width + 20) }
     opacity: shown
     radius: Theme.popupRadius
     color: item.urgency === NotificationUrgency.Critical ? Theme.dangerSurface : Theme.surface
