@@ -317,6 +317,13 @@ install-user-files:
 	rm -rf "${CFG_DIR}/quickshell"
 	mkdir -p "${CFG_DIR}/quickshell"
 	cp -aL --no-preserve=ownership config/quickshell/. "${CFG_DIR}/quickshell"/
+	@echo "==> Installing picom config (skipping existing)..."
+	mkdir -p ${CFG_DIR}/picom
+	test -f ${CFG_DIR}/picom.conf || install -Dm644 config/picom/picom.conf ${CFG_DIR}/picom.conf
+	@echo "==> Installing screenshot shader..."
+	mkdir -p ${CFG_DIR}/slop
+	install -Dm644 config/slop/dotted.frag ${CFG_DIR}/slop/dotted.frag
+	install -Dm644 config/slop/dotted.vert ${CFG_DIR}/slop/dotted.vert
 	@echo "==> Seeding user config (skipping existing files)..."
 	mkdir -p ${CFG_DIR}/dwm-titus
 	test -f ${CFG_DIR}/dwm-titus/hotkeys.toml || install -Dm644 config/hotkeys.toml ${CFG_DIR}/dwm-titus/hotkeys.toml
