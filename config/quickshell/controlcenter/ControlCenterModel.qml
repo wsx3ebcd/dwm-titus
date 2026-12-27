@@ -325,9 +325,6 @@ Scope {
                     }
                 }
                 if (themeName.length === 0) themeName = "unknown";
-                // Send as notification
-                themeNotifyProcess.command = ["notify-send", "DWM Control Center", "Theme changed\n" + themeName];
-                themeNotifyProcess.running = true;
                 root.close();
             }
         }
