@@ -42,19 +42,27 @@ Rectangle {
     border.color: item.urgency === NotificationUrgency.Critical ? Theme.danger : Theme.popupBorder
     border.width: 1
 
+    property bool hovered: bodyMouse.containsMouse
+
     Timer {
+        id: autoCloseTimer
         interval: Math.max(1, root.item.timeoutMs)
-        running: root.item.timeoutMs > 0
+        running: root.item.timeoutMs > 0 && !root.hovered
         repeat: false
         onTriggered: root.startDismiss()
     }
 
-    // Clicking the body runs the client's default action, when it has one.
+    // Hovering pauses the timeout. The body is clickable when
+    // the app sent a default action (e.g. open a URL).
     MouseArea {
+        id: bodyMouse
         anchors.fill: parent
-        enabled: root.item.hasDefaultAction === true
-        cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-        onClicked: root.actionInvoked("default")
+        hoverEnabled: true
+        cursorShape: root.item.hasDefaultAction === true ? Qt.PointingHandCursor : Qt.ArrowCursor
+        onClicked: {
+            if (root.item.hasDefaultAction === true)
+                root.actionInvoked("default");
+        }
     }
 
     RowLayout {
@@ -106,6 +114,9 @@ Rectangle {
                 wrapMode: Text.WordWrap
                 maximumLineCount: 3
                 elide: Text.ElideRight
+                textFormat: Text.StyledText
+                linkColor: Theme.accent
+                onLinkActivated: link => Qt.openUrlExternally(link)
             }
 
             NotificationActions {
