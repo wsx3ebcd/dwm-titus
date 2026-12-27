@@ -1,10 +1,12 @@
-.PHONY: install install-greeter-theme print-config
+.PHONY: install install-greeter-theme install-user-avatar print-config
 
 LIGHTDM_DIR = $(DESTDIR)/etc/lightdm
 LIGHTDM_CONF = $(LIGHTDM_DIR)/lightdm.conf
 PIXMAPS_DIR = $(DESTDIR)/usr/share/pixmaps
 THEMES_DIR = $(DESTDIR)/usr/share/themes
 LIGHTDM_HOME = $(DESTDIR)/var/lib/lightdm
+ACCOUNTS_DIR = $(DESTDIR)/var/lib/AccountsService
+USER ?= rahul
 LIGHTDM_SEAT_SECTION ?= Seat:*
 LIGHTDM_GREETER_SESSION ?= lightdm-gtk-greeter
 LIGHTDM_USER_SESSION ?= dwm
@@ -40,9 +42,23 @@ install:
 install-greeter-theme:
 	install -Dm644 gtk-greeter.conf                  $(LIGHTDM_DIR)/lightdm-gtk-greeter.conf
 	install -Dm644 dwm-titus-bare.jpg                $(PIXMAPS_DIR)/dwm-titus-bare.jpg
-	install -Dm644 dwm-titus-user.png                $(PIXMAPS_DIR)/dwm-titus-user.png
+	install -Dm644 dwm-default-user.png              $(PIXMAPS_DIR)/dwm-default-user.png
 	install -Dm644 themes/Dwm-login/index.theme      $(THEMES_DIR)/Dwm-login/index.theme
 	install -Dm644 themes/Dwm-login/gtk-3.0/gtk.css  $(THEMES_DIR)/Dwm-login/gtk-3.0/gtk.css
 	# lightdm-gtk-greeter loads its own CSS above theme priority; the greeter
 	# user's gtk.css has user priority, so the dwm-titus look wins.
 	install -Dm644 themes/Dwm-login/gtk-3.0/gtk.css  $(LIGHTDM_HOME)/.config/gtk-3.0/gtk.css
+
+# Personal photo (dev only): AccountsService icon for one user, others get the
+# dwm logo from default-user-image.
+install-user-avatar:
+	install -Dm644 dwm-titus-user.png                $(ACCOUNTS_DIR)/icons/$(USER)
+	install -d -m755 $(ACCOUNTS_DIR)/users
+	f=$(ACCOUNTS_DIR)/users/$(USER); \
+	[ -f "$$f" ] || printf '[User]\n' >"$$f"; \
+	chmod 600 "$$f"; \
+	if grep -q '^Icon=' "$$f"; then \
+		sed -i 's|^Icon=.*|Icon=/var/lib/AccountsService/icons/$(USER)|' "$$f"; \
+	else \
+		sed -i '/^\[User\]/a Icon=/var/lib/AccountsService/icons/$(USER)' "$$f"; \
+	fi

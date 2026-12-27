@@ -34,10 +34,10 @@ gtk_conf="$fedora_stage/etc/lightdm/lightdm-gtk-greeter.conf"
 grep -Fqx 'theme-name=Dwm-login' "$gtk_conf"
 grep -Fqx 'panel-position=bottom' "$gtk_conf"
 grep -Fqx 'background=/usr/share/pixmaps/dwm-titus-bare.jpg' "$gtk_conf"
-grep -Fqx 'default-user-image=/usr/share/pixmaps/dwm-titus-user.png' "$gtk_conf"
+grep -Fqx 'default-user-image=/usr/share/pixmaps/dwm-default-user.png' "$gtk_conf"
 for f in \
 	usr/share/pixmaps/dwm-titus-bare.jpg \
-	usr/share/pixmaps/dwm-titus-user.png \
+	usr/share/pixmaps/dwm-default-user.png \
 	usr/share/themes/Dwm-login/index.theme \
 	usr/share/themes/Dwm-login/gtk-3.0/gtk.css \
 	var/lib/lightdm/.config/gtk-3.0/gtk.css; do
@@ -45,5 +45,20 @@ for f in \
 done
 cmp -s "$fedora_stage/usr/share/themes/Dwm-login/gtk-3.0/gtk.css" \
 	"$fedora_stage/var/lib/lightdm/.config/gtk-3.0/gtk.css"
+
+css="$fedora_stage/usr/share/themes/Dwm-login/gtk-3.0/gtk.css"
+# Bottom bar items must be plain: no pill radius, no border.
+bar=$(awk '/^\/\* Bottom bar/,/^\/\* Popup menus/' "$css")
+test -n "$bar"
+grep -Fq 'border-radius: 999px' <<<"$bar" && exit 1
+grep -Fq 'rgba(17, 25, 35' <<<"$bar" && exit 1
+grep -Fq 'menu separator' "$css"
+# Photo is not a default; only install-user-avatar places it.
+test ! -e "$fedora_stage/usr/share/pixmaps/dwm-titus-user.png"
+make -C "$repo/lightdm" --no-print-directory DESTDIR="$work/av" USER=rahul install-user-avatar >/dev/null
+test -s "$work/av/var/lib/AccountsService/icons/rahul"
+grep -Fqx 'Icon=/var/lib/AccountsService/icons/rahul' "$work/av/var/lib/AccountsService/users/rahul"
+make -C "$repo/lightdm" --no-print-directory DESTDIR="$work/av" USER=rahul install-user-avatar >/dev/null
+test "$(grep -c '^Icon=' "$work/av/var/lib/AccountsService/users/rahul")" = 1
 
 printf 'LightDM config rendering: PASS\n'
