@@ -58,7 +58,9 @@ grep -Fq 'menu separator' "$css"
 for id in '#user_image_border' '#user_combobox' '#username_entry' '#password_entry' '#login_button'; do
 	grep -Fq "$id" "$css"
 done
-grep -Fq 'font-size: 19px' "$css"
+grep -Fq 'font-size: 23px' "$css"
+grep -Fq '#user_combobox menu menuitem' "$css"
+grep -Fq 'min-height: 44px' "$css"
 grep -Fq '#login_box #cancel_button' "$css"
 grep -Fq 'margin: 0 0 0 322px' "$css"
 # Photo is not a default; only install-user-avatar places it.
