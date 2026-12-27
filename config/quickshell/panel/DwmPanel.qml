@@ -47,7 +47,7 @@ PanelWindow {
     required property bool primaryPanel
 
     implicitHeight: Theme.panelHeight
-    color: Theme.barBackground
+    color: "transparent"
     exclusiveZone: Theme.panelHeight
     aboveWindows: root.state.fullscreenMonitorIndexes.indexOf(
         root.state.screenIndex(root.screen)) === -1
