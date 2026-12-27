@@ -23,7 +23,7 @@ PopupWindow {
             ? Math.max(1, panelWindow.screen.height - Theme.panelHeight - edgeMargin) : 1)
     anchor.window: panelWindow
     anchor.rect.x: panelWindow ? Math.max(0, panelWindow.width - popupWidth) : 0
-    anchor.rect.y: Theme.panelHeight
+    anchor.rect.y: Theme.panelHeight + Theme.spacingMd
     color: Theme.transparent
 
     Flickable {
