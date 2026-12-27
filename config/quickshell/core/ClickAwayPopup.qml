@@ -45,10 +45,13 @@ PopupWindow {
         // Outer margin, not padding: the gap sits outside the border. Size and
         // place the card on a 4px grid so its 1px border lands on whole screen
         // pixels at 1x, 1.25x, 1.5x and 2x scale (X11 at 120 DPI is 1.25x).
-        readonly property int sideMargin: root.grid
-        x: Math.floor(Math.max(sideMargin, Math.min(root.popupX, root.width - width - sideMargin)) / root.grid) * root.grid
+        // Side margin = the gap under the bar, measured in real screen pixels.
+        readonly property real dpr: Theme.nativeScale
+        readonly property real sideMargin: (Math.round(root.windowTop * dpr) - Math.round(root.panelOffset * dpr)) / dpr
+        function snap(v) { return Math.round(v * dpr) / dpr; }
+        x: snap(Math.max(sideMargin, Math.min(root.popupX, root.width - width - sideMargin)))
         y: Math.floor(Math.max(0, Math.min(root.popupY - root.panelOffset, root.height - height)) / root.grid) * root.grid
-        width: Math.floor(Math.min(root.popupWidth, root.width - sideMargin * 2) / root.grid) * root.grid
+        width: Math.floor(Math.min(root.popupWidth, root.width - sideMargin * 2) * dpr) / dpr
         height: Math.floor(Math.min(Math.ceil(root.popupHeight / root.grid) * root.grid, root.height) / root.grid) * root.grid
         contentWidth: width
         contentHeight: Math.max(height, root.popupHeight)
