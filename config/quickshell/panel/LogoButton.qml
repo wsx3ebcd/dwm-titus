@@ -31,7 +31,7 @@ PanelPill {
         anchors.fill: logoSource
         source: logoSource
         colorization: 1.0
-        colorizationColor: Theme.ink
+        colorizationColor: Theme.textStrong
         visible: logoSource.status === Image.Ready
     }
 
