@@ -1,0 +1,178 @@
+@import url("resource:///org/gtk/libgtk/theme/Adwaita/gtk-dark.css");
+
+@define-color login_bg #0f151d;
+@define-color login_fg #e5eaf0;
+@define-color login_muted #8997aa;
+@define-color login_field #111923;
+@define-color login_border #263445;
+@define-color login_accent #5e9cff;
+
+window {
+  color: @login_fg;
+}
+
+/* Login box: no card, controls float on the background. */
+#login_window,
+#login_window.background {
+  background-color: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+#login_window frame,
+#login_window frame > border {
+  background-color: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+#login_window label {
+  color: @login_fg;
+  font-size: 15px;
+}
+
+#user_combobox,
+#user_combobox button,
+#user_combobox * {
+  font-size: 22px;
+  font-weight: 600;
+  color: @login_fg;
+  background-image: none;
+  background-color: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+/* Pill fields and buttons. */
+entry {
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background-image: none;
+  background-color: @login_field;
+  color: @login_fg;
+  caret-color: @login_fg;
+  border: 1px solid @login_border;
+  box-shadow: none;
+  font-size: 15px;
+}
+
+#password_entry,
+#username_entry {
+  min-width: 320px;
+}
+
+entry:focus {
+  border-color: @login_accent;
+  box-shadow: 0 0 0 1px rgba(94, 156, 255, 0.35);
+}
+
+entry selection {
+  background-color: rgba(94, 156, 255, 0.4);
+  color: #ffffff;
+}
+
+button {
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background-image: none;
+  background-color: @login_field;
+  color: @login_fg;
+  border: 1px solid @login_border;
+  box-shadow: none;
+  text-shadow: none;
+}
+
+button:hover,
+button:focus {
+  background-color: #182433;
+  border-color: @login_accent;
+}
+
+button label {
+  color: inherit;
+}
+
+#login_button {
+  min-height: 46px;
+  padding: 0 28px;
+  background-color: @login_accent;
+  color: @login_bg;
+  border-color: @login_accent;
+  font-weight: 600;
+}
+
+#login_button:hover,
+#login_button:focus {
+  background-color: #7aaeff;
+  border-color: #7aaeff;
+}
+
+#login_button label {
+  color: @login_bg;
+}
+
+/* Bottom bar: transparent strip, pill items. */
+#panel_window,
+#panel_window menubar {
+  background-color: transparent;
+  background-image: none;
+  border: 0;
+  box-shadow: none;
+}
+
+#panel_window menubar {
+  padding: 0 18px;
+}
+
+/* Host and clock are insensitive items; style them like the others. */
+#panel_window menubar > menuitem,
+#panel_window menubar > menuitem:disabled,
+#panel_window menubar > menuitem:backdrop {
+  margin: 0 6px 14px 6px;
+  padding: 0 16px;
+  min-height: 40px;
+  border-radius: 999px;
+  color: #c4ceda;
+  background-color: rgba(17, 25, 35, 0.84);
+  background-image: none;
+  border: 1px solid @login_border;
+  box-shadow: none;
+  opacity: 1;
+}
+
+#panel_window menubar > menuitem:hover {
+  background-color: #182433;
+  border-color: @login_accent;
+}
+
+#panel_window menubar > menuitem label,
+#panel_window menubar > menuitem:disabled label {
+  color: #c4ceda;
+  font-size: 13px;
+}
+
+menu,
+.menu {
+  background-color: @login_bg;
+  color: @login_fg;
+  border: 1px solid @login_border;
+  border-radius: 10px;
+}
+
+menu menuitem {
+  padding: 8px 12px;
+  border-radius: 7px;
+}
+
+menu menuitem:hover {
+  background-color: #182433;
+}
+
+tooltip,
+tooltip label {
+  background-color: @login_field;
+  color: @login_fg;
+  border: 1px solid @login_border;
+}

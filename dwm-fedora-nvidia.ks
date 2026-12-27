@@ -128,7 +128,7 @@ system-config-printer
 lxqt-admin
 dnfdragora
 lightdm
-slick-greeter
+lightdm-gtk
 alacritty
 kitty
 picom

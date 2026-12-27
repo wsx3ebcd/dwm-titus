@@ -140,7 +140,7 @@ dwm_packages() {
 		dwm_packages "$family" qml-development
 		;;
 	fedora:lightdm)
-		printf '%s\n' lightdm slick-greeter
+		printf '%s\n' lightdm lightdm-gtk
 		;;
 	fedora:terminal)
 		printf '%s\n' alacritty kitty

@@ -1,10 +1,12 @@
-.PHONY: install print-config
+.PHONY: install install-greeter-theme print-config
 
 LIGHTDM_DIR = $(DESTDIR)/etc/lightdm
 LIGHTDM_CONF = $(LIGHTDM_DIR)/lightdm.conf
 PIXMAPS_DIR = $(DESTDIR)/usr/share/pixmaps
+THEMES_DIR = $(DESTDIR)/usr/share/themes
+LIGHTDM_HOME = $(DESTDIR)/var/lib/lightdm
 LIGHTDM_SEAT_SECTION ?= Seat:*
-LIGHTDM_GREETER_SESSION ?= slick-greeter
+LIGHTDM_GREETER_SESSION ?= lightdm-gtk-greeter
 LIGHTDM_USER_SESSION ?= dwm
 LIGHTDM_SESSION_WRAPPER ?=
 LIGHTDM_LOGIND_CHECK ?= true
@@ -33,3 +35,14 @@ install:
 	install -Dm644 slick-greeter.conf                $(LIGHTDM_DIR)/slick-greeter.conf
 	install -Dm644 wallpaper.jpg                     $(PIXMAPS_DIR)/dwm-titus.jpg
 	install -Dm644 ../dwm-titus.png                  $(PIXMAPS_DIR)/dwm-titus-logo.png
+	$(MAKE) --no-print-directory install-greeter-theme
+
+install-greeter-theme:
+	install -Dm644 gtk-greeter.conf                  $(LIGHTDM_DIR)/lightdm-gtk-greeter.conf
+	install -Dm644 dwm-titus-bare.jpg                $(PIXMAPS_DIR)/dwm-titus-bare.jpg
+	install -Dm644 dwm-titus-user.png                $(PIXMAPS_DIR)/dwm-titus-user.png
+	install -Dm644 themes/Dwm-login/index.theme      $(THEMES_DIR)/Dwm-login/index.theme
+	install -Dm644 themes/Dwm-login/gtk-3.0/gtk.css  $(THEMES_DIR)/Dwm-login/gtk-3.0/gtk.css
+	# lightdm-gtk-greeter loads its own CSS above theme priority; the greeter
+	# user's gtk.css has user priority, so the dwm-titus look wins.
+	install -Dm644 themes/Dwm-login/gtk-3.0/gtk.css  $(LIGHTDM_HOME)/.config/gtk-3.0/gtk.css

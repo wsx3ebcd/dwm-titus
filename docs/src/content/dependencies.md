@@ -51,7 +51,7 @@ Preview the actual installation plan before making changes:
 | Wallpaper | `feh` | Desktop. Applies wallpaper through the managed helpers. Full additionally attempts to download the wallpaper collection. |
 | Session communication | `dbus-x11`, systemd user services | Core D-Bus session support; graphical-session integration makes the display environment available to user services. |
 | Application autostart | `dex-autostart` | Desktop. Fallback for XDG autostart when the systemd graphical-session path is unavailable. |
-| Login screen | `lightdm`, `slick-greeter` | Dedicated images, or full when no display manager is detected. An existing display manager is retained; detected LightDM receives the project's greeter configuration. |
+| Login screen | `lightdm`, `lightdm-gtk` | Dedicated images, or full when no display manager is detected. An existing display manager is retained; detected LightDM receives the project's greeter configuration. |
 | Terminal | `alacritty`, with supported fallbacks | Core. Alacritty is preferred. If unavailable, the installer checks existing Kitty, st, Warp, or xterm before attempting another supported terminal package. |
 | Screen locking | `light-locker` | Desktop. Locking follows the saved power and locking policy. |
 

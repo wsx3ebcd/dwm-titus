@@ -566,7 +566,7 @@ install_lightdm_config() {
 	local lightdm_logind_check=false
 
 	lightdm_seat_section="Seat:*"
-	lightdm_greeter_session="slick-greeter"
+	lightdm_greeter_session="lightdm-gtk-greeter"
 	lightdm_session_wrapper=""
 	lightdm_logind_check=true
 
@@ -580,8 +580,15 @@ install_lightdm_config() {
 		sudo restorecon \
 			"$lightdm_config" \
 			/etc/lightdm/slick-greeter.conf \
+			/etc/lightdm/lightdm-gtk-greeter.conf \
 			/usr/share/pixmaps/dwm-titus.jpg \
-			/usr/share/pixmaps/dwm-titus-logo.png
+			/usr/share/pixmaps/dwm-titus-logo.png \
+			/usr/share/pixmaps/dwm-titus-bare.jpg \
+			/usr/share/pixmaps/dwm-titus-user.png
+		sudo restorecon -R /usr/share/themes/Dwm-login /var/lib/lightdm/.config
+	fi
+	if getent passwd lightdm >/dev/null; then
+		sudo chown -R lightdm:lightdm /var/lib/lightdm/.config
 	fi
 }
 
@@ -762,7 +769,7 @@ fi
 
 # ── LightDM greeter config ───────────────────────────────
 if [[ $currentdm == "lightdm" ]]; then
-	info "Deploying LightDM Slick Greeter config..."
+	info "Deploying LightDM GTK Greeter config..."
 	install_lightdm_config
 	ok "LightDM config deployed."
 fi

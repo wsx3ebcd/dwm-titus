@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=Dwm-login
+Comment=Minimal dwm-titus login theme
+
+[X-GNOME-Metatheme]
+GtkTheme=Dwm-login
+MetacityTheme=Adwaita
