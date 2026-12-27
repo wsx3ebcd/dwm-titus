@@ -27,10 +27,17 @@ Rectangle {
     Layout.fillWidth: true
     Layout.preferredHeight: Math.max(Theme.scaledSize(82), content.implicitHeight + Theme.scaledSize(28))
 
-    // Slide in from right, slide out to right on dismiss.
+    // Slide in from right, staggered by position in the list.
     property real slideIn: 0
     property bool dismissing: false
-    Component.onCompleted: slideIn = 1
+    property int notificationIndex: index !== undefined ? index : 0
+    Component.onCompleted: slideDelayTimer.start()
+    Timer {
+        id: slideDelayTimer
+        interval: root.notificationIndex * 80
+        repeat: false
+        onTriggered: root.slideIn = 1
+    }
     Behavior on slideIn {
         NumberAnimation { duration: Theme.reducedMotion ? 0 : 220; easing.type: Easing.OutCubic }
     }
