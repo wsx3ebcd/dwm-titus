@@ -24,7 +24,9 @@ ClickAwayPopup {
         function onUnitChanged() { root.synchronize(); }
     }
     ShellSurface {
+        id: weatherSurface
         anchors.fill: parent
+        focus: true
         Keys.onPressed: event => { if (event.key === Qt.Key_Escape) { root.model.close(); event.accepted = true; } }
         ColumnLayout {
             id: weatherColumn
@@ -40,7 +42,23 @@ ClickAwayPopup {
             Rectangle {
                 Layout.fillWidth: true
                 implicitHeight: Theme.controlHeight
-                color: Theme.controlNormalFill; border.color: Theme.controlNormalBorder; radius: Theme.controlRadius
+                color: Theme.controlNormalFill
+                border.color: city.activeFocus ? Theme.controlFocusBorder : Theme.controlNormalBorder
+                border.width: Theme.controlBorderWidth
+                radius: Theme.controlRadius
+                // Clicking anywhere on the box gives the input keyboard focus.
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.IBeamCursor
+                    onClicked: city.forceActiveFocus()
+                }
+                UiText {
+                    anchors.fill: parent; anchors.leftMargin: Theme.spacingSm
+                    verticalAlignment: Text.AlignVCenter
+                    visible: city.text.length === 0 && !city.activeFocus
+                    text: "City, e.g. Jaipur"
+                    color: Theme.menuMutedText
+                }
                 TextInput {
                     id: city
                     objectName: "weatherCity"
@@ -49,6 +67,11 @@ ClickAwayPopup {
                     verticalAlignment: TextInput.AlignVCenter
                     text: root.draftLocation
                     clip: true
+                    focus: true
+                    activeFocusOnPress: true
+                    selectByMouse: true
+                    selectionColor: Theme.accent
+                    selectedTextColor: Theme.accentText
                     readOnly: root.model.busy
                     maximumLength: 120
                     Accessible.name: "Weather city"
