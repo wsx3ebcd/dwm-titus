@@ -18,17 +18,17 @@ PanelPill {
         font.pixelSize: Theme.scaledFontSize(14 * 1.1, 8)
     }
 
-    // Small delay so the panel hover clears before maim starts
     Timer {
         id: delayTimer
-        interval: 150
+        interval: 200
         repeat: false
         onTriggered: screenshotProcess.running = true
     }
 
     Process {
         id: screenshotProcess
-        command: ["dwm-screenshot", "clip"]
+        // Wrapper: lower the panel, run maim, raise the panel
+        command: ["bash", "-c", "wmctrl -r quickshell -b remove,above; sleep 0.1; dwm-screenshot clip; wmctrl -r quickshell -b add,above"]
     }
 
     MouseArea {

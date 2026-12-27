@@ -71,6 +71,7 @@ PanelWindow {
         border.color: "transparent"
         border.width: 0
         radius: Theme.barRadius
+        antialiasing: false
 
         PillShadow { cornerRadius: island.radius }
 
