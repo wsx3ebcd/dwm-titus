@@ -37,10 +37,12 @@ PopupWindow {
         id: viewport
         objectName: "popupViewport"
 
-        x: Math.max(0, Math.min(root.popupX, root.width - width))
-        y: Math.max(0, Math.min(root.popupY - root.panelOffset, root.height - height))
-        width: Math.min(root.popupWidth, root.width)
-        height: Math.min(root.popupHeight, root.height)
+        // Same small gap as notifications: below the bar and from each screen edge.
+        readonly property int edgeGap: Theme.spacingXxs
+        x: Math.max(edgeGap, Math.min(root.popupX, root.width - width - edgeGap))
+        y: Math.max(edgeGap, Math.min(root.popupY - root.panelOffset + edgeGap, root.height - height - edgeGap))
+        width: Math.min(root.popupWidth, root.width - edgeGap * 2)
+        height: Math.min(root.popupHeight, root.height - edgeGap * 2)
         contentWidth: root.popupWidth
         contentHeight: root.popupHeight
         clip: true
