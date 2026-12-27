@@ -10,8 +10,8 @@ Rectangle {
 
     opacity: 1.0
     color: Theme.popupBackground
-    border.color: "transparent"
-    border.width: 0
+    border.color: Theme.popupBorder
+    border.width: Theme.controlBorderWidth
     radius: Theme.popupRadius
 
     PillShadow { cornerRadius: root.radius }
