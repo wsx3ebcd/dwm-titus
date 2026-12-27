@@ -53,6 +53,11 @@ test -n "$bar"
 grep -Fq 'border-radius: 999px' <<<"$bar" && exit 1
 grep -Fq 'rgba(17, 25, 35' <<<"$bar" && exit 1
 grep -Fq 'menu separator' "$css"
+# Every user state is pinned: photo, name row, both entries, button.
+for id in '#user_image_border' '#user_combobox' '#username_entry' '#password_entry' '#login_button'; do
+	grep -Fq "$id" "$css"
+done
+grep -Fq 'font-size: 19px' "$css"
 # Photo is not a default; only install-user-avatar places it.
 test ! -e "$fedora_stage/usr/share/pixmaps/dwm-titus-user.png"
 make -C "$repo/lightdm" --no-print-directory DESTDIR="$work/av" USER=rahul install-user-avatar >/dev/null

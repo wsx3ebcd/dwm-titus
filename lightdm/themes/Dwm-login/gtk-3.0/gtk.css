@@ -31,10 +31,35 @@ window {
   font-size: 15px;
 }
 
+/* Every user state shares one grid: photo | name row, entry, button.
+   Pin sizes on all of them so rahul, other users, "Other..." (username_entry)
+   and the no-avatar case keep the same edges. */
+#user_image,
+#user_image_border {
+  min-width: 80px;
+  min-height: 80px;
+  margin: 0;
+  padding: 0;
+}
+
+#user_combobox,
+#username_entry,
+#password_entry,
+#prompt_entry,
+#login_button {
+  min-width: 0;
+}
+
+#user_combobox {
+  min-height: 56px;
+  margin: 0;
+  padding: 0;
+}
+
 #user_combobox,
 #user_combobox button,
 #user_combobox * {
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 600;
   color: @login_fg;
   background-image: none;
@@ -44,9 +69,13 @@ window {
 }
 
 /* Pill fields and buttons. */
-entry {
-  min-height: 48px;
-  padding: 0 20px;
+entry,
+#username_entry,
+#password_entry,
+#prompt_entry {
+  min-height: 56px;
+  margin: 0;
+  padding: 0 26px;
   border-radius: 999px;
   background-image: none;
   background-color: @login_field;
@@ -54,7 +83,7 @@ entry {
   caret-color: @login_fg;
   border: 1px solid @login_border;
   box-shadow: none;
-  font-size: 15px;
+  font-size: 19px;
 }
 
 /* The greeter hard-codes width_request=200 on both entries (CSS min-width
@@ -98,8 +127,10 @@ button label {
 }
 
 #login_button {
-  min-height: 46px;
-  padding: 0 28px;
+  min-height: 52px;
+  margin: 0;
+  padding: 0 34px;
+  font-size: 17px;
   background-color: @login_accent;
   color: @login_bg;
   border-color: @login_accent;
@@ -113,6 +144,7 @@ button label {
 }
 
 #login_button label {
+  font-size: 17px;
   color: @login_bg;
 }
 
