@@ -84,7 +84,7 @@ ClickAwayPopup {
             }
             UiText {
                 Layout.fillWidth: true
-                text: root.model.fetched > 0 ? "Saved report / fetched " + Qt.formatDateTime(new Date(root.model.fetched * 1000), "ddd dd MMM HH:mm") : "No saved report. Fetch when you want fresh conditions."
+                text: root.model.fetched > 0 ? "Saved report / fetched " + Qt.formatDateTime(new Date(root.model.fetched * 1000), "ddd dd MMM h:mm AP") : "No saved report. Fetch when you want fresh conditions."
                 color: Theme.menuMutedText
                 wrapMode: Text.WordWrap
             }

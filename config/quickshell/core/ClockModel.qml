@@ -22,8 +22,8 @@ Scope {
         // Reassigning an equal date alone also cannot notify text bindings.
         const current = new Date(root.timestamp);
         root.panelText = Qt.formatDateTime(current,
-            root.showSeconds ? "ddd dd MMM - HH:mm:ss" : "ddd dd MMM - HH:mm");
-        root.settingsText = Qt.formatDateTime(current, "dddd, dd MMMM yyyy - HH:mm t");
+            root.showSeconds ? "ddd dd MMM - h:mm:ss AP" : "ddd dd MMM - h:mm AP");
+        root.settingsText = Qt.formatDateTime(current, "dddd, dd MMMM yyyy - h:mm AP t");
     }
 
     // Truncate to the minute when seconds are off, so a precision switch never

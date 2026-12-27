@@ -131,7 +131,7 @@ FloatingWindow {
                                     }
 
                                     Text {
-                                        text: Qt.formatTime(new Date(historyEntry.modelData.timestamp || Date.now()), "hh:mm")
+                                        text: Qt.formatTime(new Date(historyEntry.modelData.timestamp || Date.now()), "h:mm AP")
                                         color: Theme.menuMutedText
                                         font.family: Theme.fontFamily
                                         font.pixelSize: Theme.smallFontSize
