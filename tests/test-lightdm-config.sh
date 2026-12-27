@@ -73,4 +73,9 @@ grep -Fqx 'Icon=/var/lib/AccountsService/icons/rahul' "$work/av/var/lib/Accounts
 make -C "$repo/lightdm" --no-print-directory DESTDIR="$work/av" USER=rahul install-user-avatar >/dev/null
 test "$(grep -c '^Icon=' "$work/av/var/lib/AccountsService/users/rahul")" = 1
 
+# Greeter patch: avatar gets its own row, everything else moves to column 0.
+patch_file="$repo/lightdm/greeter-patch/avatar-on-top.patch"
+grep -Fq '+                    <property name="top_attach">3</property>' "$patch_file"
+bash -n "$repo/lightdm/greeter-patch/build-greeter.sh"
+
 printf 'LightDM config rendering: PASS\n'

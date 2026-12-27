@@ -1,4 +1,4 @@
-.PHONY: install install-greeter-theme install-user-avatar print-config
+.PHONY: install install-greeter-theme install-user-avatar build-greeter print-config
 
 LIGHTDM_DIR = $(DESTDIR)/etc/lightdm
 LIGHTDM_CONF = $(LIGHTDM_DIR)/lightdm.conf
@@ -62,3 +62,8 @@ install-user-avatar:
 	else \
 		sed -i '/^\[User\]/a Icon=/var/lib/AccountsService/icons/$(USER)' "$$f"; \
 	fi
+
+# Unprivileged: rebuild the patched lightdm-gtk RPM (avatar on top) in
+# $(TOPDIR), default ~/rpmbuild-dwm-greeter. Needs rpm-build and build deps.
+build-greeter:
+	./greeter-patch/build-greeter.sh

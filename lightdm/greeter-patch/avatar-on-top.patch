@@ -1,0 +1,44 @@
+--- a/src/lightdm-gtk-greeter.glade
++++ b/src/lightdm-gtk-greeter.glade
+@@ -404,7 +404,7 @@
+                   <packing>
+                     <property name="left_attach">0</property>
+                     <property name="top_attach">0</property>
+-                    <property name="height">3</property>
++                    <property name="height">1</property>
+                   </packing>
+                 </child>
+                 <child>
+@@ -427,8 +427,8 @@
+                     </child>
+                   </object>
+                   <packing>
+-                    <property name="left_attach">1</property>
+-                    <property name="top_attach">0</property>
++                    <property name="left_attach">0</property>
++                    <property name="top_attach">1</property>
+                   </packing>
+                 </child>
+                 <child>
+@@ -442,8 +442,8 @@
+                     <signal name="key-press-event" handler="username_key_press_cb" swapped="no"/>
+                   </object>
+                   <packing>
+-                    <property name="left_attach">1</property>
+-                    <property name="top_attach">1</property>
++                    <property name="left_attach">0</property>
++                    <property name="top_attach">2</property>
+                   </packing>
+                 </child>
+                 <child>
+@@ -463,8 +463,8 @@
+                     <signal name="key-press-event" handler="password_key_press_cb" swapped="no"/>
+                   </object>
+                   <packing>
+-                    <property name="left_attach">1</property>
+-                    <property name="top_attach">2</property>
++                    <property name="left_attach">0</property>
++                    <property name="top_attach">3</property>
+                   </packing>
+                 </child>
+               </object>
