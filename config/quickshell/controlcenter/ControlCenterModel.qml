@@ -213,6 +213,8 @@ Scope {
         actionProcess.running = true;
     }
 
+    property string pendingTheme: ""
+
     function setTheme(name) {
         if (root.busy) {
             return;
@@ -220,9 +222,19 @@ Scope {
 
         root.busy = true;
         root.message = "";
+        root.pendingTheme = name;
         root.close();
-        themeSetProcess.command = Commands.controlCenterHelperCommand("theme-set", [name]);
-        themeSetProcess.running = true;
+        themeDelayTimer.restart();
+    }
+
+    Timer {
+        id: themeDelayTimer
+        interval: 200
+        repeat: false
+        onTriggered: {
+            themeSetProcess.command = Commands.controlCenterHelperCommand("theme-set", [root.pendingTheme]);
+            themeSetProcess.running = true;
+        }
     }
 
     Process {
