@@ -27,5 +27,4 @@ Rectangle {
         ColorAnimation { duration: Theme.animationNormal }
     }
 
-    PillShadow { cornerRadius: root.radius }
 }

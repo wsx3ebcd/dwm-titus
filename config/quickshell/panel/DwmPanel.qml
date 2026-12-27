@@ -121,7 +121,6 @@ PanelWindow {
         radius: Theme.barRadius
         antialiasing: false
 
-        PillShadow { cornerRadius: island.radius }
 
         MouseArea {
             anchors.fill: parent

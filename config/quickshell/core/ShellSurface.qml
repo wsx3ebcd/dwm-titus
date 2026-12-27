@@ -39,7 +39,6 @@ BorderSurface {
     }
     Component.onCompleted: if (visible) openAnimation.restart()
 
-    PillShadow { cornerRadius: root.radius }
 
     Item {
         id: body

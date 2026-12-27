@@ -33,8 +33,12 @@ PopupWindow {
         root.anchorX = point.x - screenX;
     }
 
-    PanelPill {
+    Rectangle {
         anchors.fill: parent
+        color: Theme.surface
+        radius: Theme.pillRadius
+        border.width: 1
+        border.color: Theme.border
 
         UiText {
             id: tooltipLabel
