@@ -219,7 +219,10 @@ Scope {
         }
 
         root.busy = true;
-        root.message = "Applying " + name + "...";
+        root.message = "";
+        root.close();
+        themeApplyNotifyProcess.command = ["notify-send", "DWM Control Center", "Applying theme: " + name];
+        themeApplyNotifyProcess.running = true;
         themeSetProcess.command = Commands.controlCenterHelperCommand("theme-set", [name]);
         themeSetProcess.running = true;
     }
@@ -330,6 +333,12 @@ Scope {
                 root.close();
             }
         }
+    }
+
+    Process {
+        id: themeApplyNotifyProcess
+        command: ["sh", "-c", "exit 0"]
+        running: false
     }
 
     Process {
