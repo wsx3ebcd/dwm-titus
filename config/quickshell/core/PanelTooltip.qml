@@ -22,7 +22,6 @@ PopupWindow {
     anchor.rect.x: Math.round(Math.max(0, Math.min(root.anchorWindow.width - root.width,
                                                  root.rightAligned ? root.anchorX - root.width : root.anchorX))) | 0
     anchor.rect.y: root.anchorY
-    // Fedora Quickshell qmltypes omit Edges::Flags. Keep these valid runtime flags.
     anchor.edges: Edges.Left | Edges.Top // qmllint disable missing-type
     anchor.gravity: Edges.Right | Edges.Bottom // qmllint disable missing-type
     anchor.onAnchoring: {
@@ -37,8 +36,8 @@ PopupWindow {
         anchors.fill: parent
         color: Theme.surface
         radius: Theme.pillRadius
-        border.width: 1
-        border.color: Theme.border
+        border.width: 0
+        border.color: Theme.transparent
 
         UiText {
             id: tooltipLabel
