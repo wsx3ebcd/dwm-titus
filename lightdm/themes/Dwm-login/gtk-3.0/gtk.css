@@ -137,6 +137,41 @@ button label {
   font-weight: 600;
 }
 
+/* Button row (GtkBox box2): the greeter packs Cancel at the START (left edge)
+   and Log In at the END, and CSS cannot change packing. So Cancel gets a fixed
+   left margin that parks it just left of Log In. Math, with #login_box
+   min-width 620 and 24px row margins: row = 572px = margin + 110 (Cancel)
+   + 10 (gap) + 130 (Log In), so margin = 322px. Change one, change all.
+   Scoped to #login_box: the power dialog has its own #cancel_button. */
+#login_box #login_button {
+  min-width: 130px;
+  padding: 0 12px;
+}
+
+#login_box #cancel_button {
+  min-width: 110px;
+  min-height: 52px;
+  margin: 0 0 0 322px;
+  padding: 0 12px;
+  font-size: 17px;
+  background-color: transparent;
+  background-image: none;
+  color: @login_muted;
+  border: 1px solid @login_border;
+  box-shadow: none;
+}
+
+#login_box #cancel_button label {
+  color: inherit;
+}
+
+#login_box #cancel_button:hover,
+#login_box #cancel_button:focus {
+  background-color: rgba(94, 156, 255, 0.08);
+  color: @login_fg;
+  border-color: @login_accent;
+}
+
 #login_button:hover,
 #login_button:focus {
   background-color: #7aaeff;

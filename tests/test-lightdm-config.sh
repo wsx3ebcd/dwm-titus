@@ -33,6 +33,7 @@ grep -Fqx 'activate-numlock=false' "$fedora_stage/etc/lightdm/slick-greeter.conf
 gtk_conf="$fedora_stage/etc/lightdm/lightdm-gtk-greeter.conf"
 grep -Fqx 'theme-name=Dwm-login' "$gtk_conf"
 grep -Fqx 'panel-position=bottom' "$gtk_conf"
+grep -Fqx 'clock-format=%-I:%M %p  ·  %a %d %b' "$gtk_conf"
 grep -Fqx 'background=/usr/share/pixmaps/dwm-titus-bare.jpg' "$gtk_conf"
 grep -Fqx 'default-user-image=/usr/share/pixmaps/dwm-default-user.png' "$gtk_conf"
 for f in \
@@ -58,6 +59,8 @@ for id in '#user_image_border' '#user_combobox' '#username_entry' '#password_ent
 	grep -Fq "$id" "$css"
 done
 grep -Fq 'font-size: 19px' "$css"
+grep -Fq '#login_box #cancel_button' "$css"
+grep -Fq 'margin: 0 0 0 322px' "$css"
 # Photo is not a default; only install-user-avatar places it.
 test ! -e "$fedora_stage/usr/share/pixmaps/dwm-titus-user.png"
 make -C "$repo/lightdm" --no-print-directory DESTDIR="$work/av" USER=rahul install-user-avatar >/dev/null
