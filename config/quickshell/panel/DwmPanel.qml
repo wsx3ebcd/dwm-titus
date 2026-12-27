@@ -281,6 +281,10 @@ PanelWindow {
                         sourceComponent: TrayArea {}
                     }
 
+                    ScreenshotButton {
+                        id: screenshotButton
+                    }
+
                     PanelPill {
                         id: keyboardPill
                         visible: root.panelSettingsModel.widgetEnabled("keyboard-layout")
@@ -548,6 +552,15 @@ PanelWindow {
         anchorWindow: root
         anchorItem: powerMouse
         label: "Power"
+        anchorY: Theme.panelHeight
+        rightAligned: true
+    }
+
+    PanelTooltip {
+        visible: screenshotButton.hovered
+        anchorWindow: root
+        anchorItem: screenshotButton
+        label: "Screenshot to clipboard (Super+Ctrl+P)"
         anchorY: Theme.panelHeight
         rightAligned: true
     }
