@@ -8,7 +8,7 @@ BorderSurface {
     property alias contentItem: body
     property int margin: Theme.popupPadding
 
-    // Fade+scale on open: 0 -> 1 over 180ms. The popup window hides at once, so
+    // Fade on open: 0 -> 1 over 180ms. No scale, it blurs 1px borders. The popup window hides at once, so
     // there is no close animation. shortcut: add one if popups get a hide delay.
     property real shown: 1
 
@@ -20,7 +20,6 @@ BorderSurface {
     shadowSpec: null
 
     opacity: shown
-    scale: 0.97 + 0.03 * shown
 
     NumberAnimation {
         id: openAnimation
