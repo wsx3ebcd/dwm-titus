@@ -310,13 +310,31 @@ Scope {
         command: ["sh", "-c", "exit 0"]
         running: false
 
-        onRunningChanged: {
-            if (!running && root.busy) {
+        stdout: StdioCollector {
+            onStreamFinished: {
                 root.busy = false;
-                root.message = "Theme applied";
-                root.openAppearance();
+                // Parse theme name from output (e.g. "theme	nord")
+                var lines = this.text.trim().split("\n");
+                var themeName = "";
+                for (var i = 0; i < lines.length; i++) {
+                    var parts = lines[i].split("\t");
+                    if (parts[0] === "theme" && parts.length > 1) {
+                        themeName = parts[1];
+                        break;
+                    }
+                }
+                if (themeName.length === 0) themeName = "unknown";
+                // Send as notification
+                themeNotifyProcess.command = ["notify-send", "DWM Control Center", "Theme changed\n" + themeName];
+                themeNotifyProcess.running = true;
+                root.close();
             }
         }
     }
 
+    Process {
+        id: themeNotifyProcess
+        command: ["sh", "-c", "exit 0"]
+        running: false
+    }
 }
