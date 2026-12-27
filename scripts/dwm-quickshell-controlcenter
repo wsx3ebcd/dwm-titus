@@ -1538,7 +1538,7 @@ theme_set() {
 		return 1
 	fi
 	# Skip picom reload on color-only theme switch (no picom config changes).
-	# This removes one of the two screen blinks during theme change.
+	# Skip cursor reload here — dwm's automatic theme-apply handles it.
 	if [ -n "$theme_managed_source" ]; then
 		DWM_APPEARANCE_MANAGED_THEMES_FILE=$theme_managed_source \
 		DWM_APPEARANCE_PICOM_HELPER=/bin/true \
@@ -1548,6 +1548,17 @@ theme_set() {
 		DWM_APPEARANCE_PICOM_HELPER=/bin/true \
 		DWM_APPEARANCE_CURSOR_HELPER=/bin/true \
 			"$theme_helper" apply "$name" >/dev/null || return 1
+	fi
+
+	# Write the integration-suppress file so dwm's automatic theme-apply.sh
+	# (triggered by inotify on themes.toml) sees the same source hash and
+	# sets RUNTIME_ONLY=1, skipping redundant config writes and cursor reload.
+	# This prevents the second screen blink.
+	suppress_dir="${XDG_STATE_HOME:-$HOME/.local/state}/dwm-titus/appearance"
+	themes_file="${XDG_CONFIG_HOME:-$HOME/.config}/dwm-titus/themes.toml"
+	if [ -f "$themes_file" ]; then
+		mkdir -p "$suppress_dir" 2>/dev/null
+		sha256sum -- "$themes_file" 2>/dev/null | awk '{print $1}' > "$suppress_dir/integration-suppress" 2>/dev/null
 	fi
 
 	notify "Theme changed" "$name"
