@@ -34,8 +34,9 @@ Rectangle {
         anchors.right: parent.right
         anchors.rightMargin: Theme.controlPaddingX
         anchors.verticalCenter: parent.verticalCenter
-        text: root.detail.length > 0 ? root.detail : root.navigates ? ">" : ""
+        text: root.detail.length > 0 ? root.detail : root.navigates ? "\uf054" : ""
         color: root.active ? Theme.menuSelectedText : rowMouse.containsMouse ? Theme.menuHoverText : Theme.menuMutedText
+        font.family: root.detail.length > 0 ? Theme.fontFamily : Theme.iconFontFamily
     }
 
     MouseArea {

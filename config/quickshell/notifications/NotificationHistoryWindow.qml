@@ -94,7 +94,7 @@ FloatingWindow {
                             radius: Theme.popupRadius
                             color: historyEntry.modelData.urgencyName === "critical" ? Theme.dangerSurface : Theme.surface
                             border.color: historyEntry.modelData.urgencyName === "critical" ? Theme.danger : Theme.popupBorder
-                            border.width: Theme.controlBorderWidth
+                            border.width: 1
 
                             Rectangle {
                                 anchors.left: parent.left

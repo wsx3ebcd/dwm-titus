@@ -47,7 +47,7 @@ PopupWindow {
             }
             opacity: shown
             scale: 0.97 + 0.03 * shown
-            spacing: Theme.spacingLg
+            spacing: 0
 
             Repeater {
                 model: root.notificationModel.notifications

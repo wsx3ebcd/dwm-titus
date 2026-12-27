@@ -17,7 +17,8 @@ RowLayout {
 
     UiText {
         visible: root.showBack
-        text: "< Back"
+        text: "\uf053  Back"
+        font.family: Theme.iconFontFamily
         color: backMouse.containsMouse ? Theme.menuActionText : Theme.menuMutedText
 
         MouseArea {
@@ -38,17 +39,7 @@ RowLayout {
         elide: Text.ElideRight
     }
 
-    UiText {
-        text: "x"
-        color: closeMouse.containsMouse ? Theme.menuActionText : Theme.menuMutedText
-
-        MouseArea {
-            id: closeMouse
-
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: root.closeRequested()
-        }
+    CloseButton {
+        onClicked: root.closeRequested()
     }
 }

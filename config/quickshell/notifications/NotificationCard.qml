@@ -26,7 +26,7 @@ Rectangle {
     radius: Theme.popupRadius
     color: item.urgency === NotificationUrgency.Critical ? Theme.dangerSurface : Theme.surface
     border.color: item.urgency === NotificationUrgency.Critical ? Theme.danger : Theme.popupBorder
-    border.width: Theme.controlBorderWidth
+    border.width: 1
 
     Timer {
         interval: Math.max(1, root.item.timeoutMs)
@@ -102,31 +102,20 @@ Rectangle {
             }
         }
 
-        Rectangle {
-            Layout.preferredWidth: Theme.closeButtonSize - Theme.listSpacing
-            Layout.preferredHeight: Theme.closeButtonSize - Theme.listSpacing
-            radius: Theme.controlRadius
-            color: closeMouse.containsMouse ? Theme.controlHoverFill : Theme.transparent
-            border.color: closeMouse.containsMouse ? Theme.controlHoverBorder : Theme.controlNormalBorder
-            border.width: Theme.controlBorderWidth
-
-            Text {
-                anchors.centerIn: parent
-                text: "x"
-                color: closeMouse.containsMouse ? Theme.controlHoverText : Theme.menuMutedText
-                font.family: Theme.fontFamily
-                font.pixelSize: Theme.panelFontSize
-                font.bold: true
-            }
-
-            MouseArea {
-                id: closeMouse
-
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: root.dismiss()
-            }
+        CloseButton {
+            Layout.preferredWidth: implicitWidth
+            Layout.preferredHeight: implicitHeight
+            onClicked: root.dismiss()
         }
+    }
+
+    Rectangle {
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.top: parent.top
+        anchors.topMargin: Theme.scaledSize(4)
+        width: Theme.scaledSize(32)
+        height: 3
+        radius: 1.5
+        color: Theme.popupBorder
     }
 }
