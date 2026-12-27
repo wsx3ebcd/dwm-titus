@@ -61,10 +61,13 @@ for id in '#user_image_border' '#user_combobox' '#username_entry' '#password_ent
 	grep -Fq "$id" "$css"
 done
 grep -Fq 'font-size: 23px' "$css"
+grep -Fq 'font-size: 46px' "$css"
+grep -Fq '#password_entry:hover' "$css"
+grep -Fq '#user_combobox button:hover' "$css"
 grep -Fq '#user_combobox menu menuitem' "$css"
 grep -Fq 'min-height: 44px' "$css"
 grep -Fq '#login_box #cancel_button' "$css"
-grep -Fq 'margin: 0 0 0 322px' "$css"
+grep -Fq 'margin: 14px 0 0 320px' "$css"
 # Photo is not a default; only install-user-avatar places it.
 test ! -e "$fedora_stage/usr/share/pixmaps/dwm-titus-user.png"
 make -C "$repo/lightdm" --no-print-directory DESTDIR="$work/av" USER=rahul install-user-avatar >/dev/null

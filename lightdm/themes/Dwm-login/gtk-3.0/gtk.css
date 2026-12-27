@@ -70,6 +70,12 @@ window {
   box-shadow: none;
 }
 
+#user_combobox:hover,
+#user_combobox button:hover {
+  background-color: rgba(255, 255, 255, 0.06);
+  border-radius: 12px;
+}
+
 /* Pill fields and buttons. */
 entry,
 #username_entry,
@@ -96,9 +102,43 @@ entry,
   min-width: 620px;
 }
 
-entry:focus {
+/* The id rules above out-rank plain `entry:state`, so state rules name the ids too. */
+entry:hover,
+#username_entry:hover,
+#password_entry:hover,
+#prompt_entry:hover {
+  border-color: #4a6382;
+}
+
+entry:focus,
+#username_entry:focus,
+#password_entry:focus,
+#prompt_entry:focus {
   border-color: @login_accent;
   box-shadow: 0 0 0 1px rgba(94, 156, 255, 0.35);
+}
+
+/* Vertical rhythm, top to bottom: picker, username, password, buttons.
+   14px between each. The username entry is hidden for a listed user, so the
+   password margin alone keeps the gap there. */
+#username_entry,
+#password_entry,
+#prompt_entry {
+  margin-top: 14px;
+}
+
+/* Password bullets follow font-size: 3x bigger than the 23px text. GTK 3 has
+   no placeholder pseudo-class, so the placeholder grows too unless the
+   "placeholder" node below matches (harmless if it does not). */
+#password_entry {
+  font-size: 46px;
+  letter-spacing: 8px;
+}
+
+#password_entry placeholder,
+#password_entry text placeholder {
+  font-size: 23px;
+  letter-spacing: 0;
 }
 
 entry selection {
@@ -143,9 +183,10 @@ button label {
    and Log In at the END, and CSS cannot change packing. So Cancel gets a fixed
    left margin that parks it just left of Log In. Math, with #login_box
    min-width 620 and 24px row margins: row = 572px = margin + 110 (Cancel)
-   + 10 (gap) + 130 (Log In), so margin = 322px. Change one, change all.
+   + 12 (gap) + 130 (Log In), so margin = 320px. Change one, change all.
    Scoped to #login_box: the power dialog has its own #cancel_button. */
 #login_box #login_button {
+  margin-top: 14px;
   min-width: 130px;
   padding: 0 12px;
 }
@@ -153,7 +194,7 @@ button label {
 #login_box #cancel_button {
   min-width: 110px;
   min-height: 52px;
-  margin: 0 0 0 322px;
+  margin: 14px 0 0 320px;
   padding: 0 12px;
   font-size: 17px;
   background-color: transparent;
@@ -261,6 +302,8 @@ button label {
 #panel_window menubar > menuitem:active,
 #panel_window menubar > menuitem:selected {
   color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
 }
 
 #panel_window menubar > menuitem label,
