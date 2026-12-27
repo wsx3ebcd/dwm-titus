@@ -215,6 +215,22 @@ button label {
   padding: 0 18px;
 }
 
+/* ROOT CAUSE of the dark band: "~spacer" (and "~separator") panel items are
+   GtkSeparatorMenuItem with no name, so only Adwaita's `separator` rule
+   (rgba(0,0,0,.1)) styled them. They expand across the bar, so that 10% black
+   showed as a 60px band between host and clock. */
+#panel_window menubar > separator,
+#panel_window menubar > separator:backdrop,
+#panel_window menubar separator.panel-item-spacer,
+#panel_window menubar separator.panel-item-separator {
+  background-color: transparent;
+  background-image: none;
+  border: 0;
+  box-shadow: none;
+  min-width: 0;
+  min-height: 0;
+}
+
 /* Host and clock are GtkSeparatorMenuItem (CSS node "separator"). */
 #panel_window menubar > menuitem,
 #panel_window menubar > menuitem:hover,
