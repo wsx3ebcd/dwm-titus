@@ -23,7 +23,8 @@ import tempfile
 import time
 import uuid
 
-SOURCE = "https://github.com/ChrisTitusTech/dwm-titus.git"
+SOURCE = os.environ.get("DWM_UPDATE_SOURCE", "https://github.com/ChrisTitusTech/dwm-titus.git")
+BRANCH = os.environ.get("DWM_UPDATE_BRANCH", "main")
 UNIT = "dwm-desktop-update.service"
 ACTIVE = {"starting", "downloading", "dependencies", "building", "backing-up", "installing", "verifying", "activating", "recovering"}
 CHECK_SECONDS = 60
@@ -772,7 +773,7 @@ def check_bounded(force=False):
             reason = unsupported_system_drift(manifest)
             if reason:
                 return save_status(state, value, state="blocked", canUpdate=False, checkedAt=int(time.time()), detail=reason)
-            upstream = run(["git", "ls-remote", "--exit-code", SOURCE, "refs/heads/main"], timeout=30).split()
+            upstream = run(["git", "ls-remote", "--exit-code", SOURCE, "refs/heads/" + BRANCH], timeout=30).split()
             if len(upstream) != 2 or not re.fullmatch(r"[0-9a-f]{40}", upstream[0]):
                 raise RuntimeError("Upstream returned an invalid desktop revision")
             value["available"] = upstream[0]
