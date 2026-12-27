@@ -68,8 +68,8 @@ PanelWindow {
         anchors.bottomMargin: Theme.panelMargin
         opacity: 1.0
         color: Theme.barBackground
-        border.color: Theme.border
-        border.width: Theme.pillBorderWidth
+        border.color: "transparent"
+        border.width: 0
         radius: Theme.barRadius
 
         PillShadow { cornerRadius: island.radius }
