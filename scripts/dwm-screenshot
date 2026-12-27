@@ -97,7 +97,7 @@ save_capture() {
 		maim_args+=(--geometry "$geometry")
 		;;
 	full) ;;
-	gui) maim_args+=(--select --bordersize 2 --color "${DWM_SCREENSHOT_COLOR:-0.506,0.631,0.757,0.7}") ;;
+	gui) maim_args+=(--select --bordersize 2 --color "${DWM_SCREENSHOT_COLOR:-0.506,0.631,0.757,0.7}" --shader dotted) ;;
 	esac
 
 	capture_file=$(next_capture_path)
@@ -143,7 +143,7 @@ copy_capture_to_clipboard() {
 	capture_file=$CLIP_CAPTURE_FILE
 
 	lower_panel
-	if maim --hidecursor --select --bordersize 2 --color "${DWM_SCREENSHOT_COLOR:-0.506,0.631,0.757,0.7}" "$capture_file"; then
+	if maim --hidecursor --select --bordersize 2 --color "${DWM_SCREENSHOT_COLOR:-0.506,0.631,0.757,0.7}" --shader dotted "$capture_file"; then
 		if [[ ! -s $capture_file ]]; then
 			printf 'dwm-screenshot: maim produced an empty capture\n' >&2
 			capture_status=1
