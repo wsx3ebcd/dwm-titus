@@ -39,9 +39,27 @@ PanelWindow {
 
     // Dual battery label for ThinkPads (BAT0 + BAT1)
     property string dualBatteryLabel: root.powerModel.batteryPercent.toString() + "% - " + root.powerModel.batteryStatus
+    property int bat0Percent: -1
+    property int bat1Percent: -1
+    property bool hasDualBattery: bat0Percent >= 0 && bat1Percent >= 0
+
+    function batteryColor(status, percent) {
+        if (status === "charging") return Theme.accent;
+        if (status === "discharging") {
+            if (percent <= 15) return "#BF616A";  // red — low
+            if (percent <= 30) return "#D08770";  // orange — warn
+            return Theme.textStrong;               // normal drain
+        }
+        return Theme.text;  // idle / not charging — dimmer
+    }
+    property string bat0Status: "unknown"
+    property string bat1Status: "unknown"
+    property bool acOnline: false
+    // On AC + both idle → show plug icon like desktop
+    property bool showPlugIcon: acOnline && bat0Status !== "charging" && bat1Status !== "charging"
     Timer {
         id: batteryLabelTimer
-        interval: 10000
+        interval: 5000
         running: root.powerModel.batteryAvailable
         repeat: true
         triggeredOnStart: true
@@ -49,10 +67,20 @@ PanelWindow {
     }
     Process {
         id: batteryLabelProcess
-        command: ["bash", "-c", "for b in /sys/class/power_supply/BAT*; do [ -d \"$b\" ] || continue; n=$(basename \"$b\"); c=$(cat \"$b/capacity\" 2>/dev/null); s=$(cat \"$b/status\" 2>/dev/null); printf \"%s: %s%% (%s)  \" \"$n\" \"$c\" \"$s\"; done"]
-        onExited: function(code, status) {
-            if (batteryLabelProcess.stdout.trim().length > 0)
-                root.dualBatteryLabel = batteryLabelProcess.stdout.trim();
+        command: ["bash", "-c", "for b in /sys/class/power_supply/BAT*; do [ -d \"$b\" ] || continue; n=$(basename \"$b\"); c=$(cat \"$b/capacity\" 2>/dev/null); s=$(cat \"$b/status\" 2>/dev/null); printf \"%s: %s%% (%s)  \" \"$n\" \"$c\" \"$s\"; done; printf \"AC:%s\" \"$(cat /sys/class/power_supply/AC/online 2>/dev/null || echo 0)\""]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                var out = this.text.trim();
+                if (out.length > 0) root.dualBatteryLabel = out;
+                var m0 = out.match(/BAT0: (\d+)% \(([^)]+)\)/);
+                var m1 = out.match(/BAT1: (\d+)% \(([^)]+)\)/);
+                root.bat0Percent = m0 ? parseInt(m0[1]) : -1;
+                root.bat1Percent = m1 ? parseInt(m1[1]) : -1;
+                root.bat0Status = m0 ? m0[2].toLowerCase() : "unknown";
+                root.bat1Status = m1 ? m1[2].toLowerCase() : "unknown";
+                var ac = out.match(/AC:(\d)/);
+                root.acOnline = ac ? ac[1] === "1" : false;
+            }
         }
     }
     required property var clock
@@ -356,15 +384,41 @@ PanelWindow {
                             anchors.centerIn: parent
                             spacing: Theme.compactSpacing
 
+                            // Plug icon when on AC + both idle
                             IconText {
-                                text: root.batteryIcon(root.powerModel.batteryPercent, root.powerModel.batteryStatus)
+                                visible: root.showPlugIcon
+                                text: "󰚥"
                                 color: Theme.textStrong
-                                font.pixelSize: Theme.scaledFontSize(14 * 1.1, 8)
+                                font.pixelSize: Theme.scaledFontSize(14 * 0.9, 8)
                             }
 
+                            // BAT0 icon + percent (hidden when plug icon shows)
+                            IconText {
+                                visible: !root.showPlugIcon
+                                text: root.hasDualBattery
+                                    ? root.batteryIcon(root.bat0Percent, root.bat0Status)
+                                    : root.batteryIcon(root.powerModel.batteryPercent, root.powerModel.batteryStatus)
+                                color: root.hasDualBattery ? root.batteryColor(root.bat0Status, root.bat0Percent) : Theme.textStrong
+                                font.pixelSize: Theme.scaledFontSize(14 * 1.1, 8)
+                            }
                             UiText {
-                                text: root.powerModel.batteryPercent.toString() + "%"
-                                color: Theme.textStrong
+                                visible: !root.showPlugIcon
+                                text: root.hasDualBattery ? root.bat0Percent + "%" : root.powerModel.batteryPercent.toString() + "%"
+                                color: root.hasDualBattery ? root.batteryColor(root.bat0Status, root.bat0Percent) : Theme.textStrong
+                                font.pixelSize: Theme.panelFontSize
+                            }
+
+                            // BAT1 icon + percent (only on dual battery, hidden when plug)
+                            IconText {
+                                visible: root.hasDualBattery && !root.showPlugIcon
+                                text: root.batteryIcon(root.bat1Percent, root.bat1Status)
+                                color: root.batteryColor(root.bat1Status, root.bat1Percent)
+                                font.pixelSize: Theme.scaledFontSize(14 * 1.1, 8)
+                            }
+                            UiText {
+                                visible: root.hasDualBattery && !root.showPlugIcon
+                                text: root.bat1Percent + "%"
+                                color: root.batteryColor(root.bat1Status, root.bat1Percent)
                                 font.pixelSize: Theme.panelFontSize
                             }
                         }
@@ -527,7 +581,7 @@ PanelWindow {
         visible: root.powerModel.batteryAvailable && batteryMouse.containsMouse
         anchorWindow: root
         anchorItem: batteryPill
-        label: root.powerModel.batteryDetail.indexOf("ThinkPad") >= 0 ? root.batteryDualLabel() : root.powerModel.batteryPercent.toString() + "% - " + root.powerModel.batteryStatus
+        label: root.dualBatteryLabel
         anchorY: Theme.panelHeight
         rightAligned: true
     }
