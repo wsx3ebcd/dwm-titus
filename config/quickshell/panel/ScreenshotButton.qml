@@ -20,15 +20,14 @@ PanelPill {
 
     Timer {
         id: delayTimer
-        interval: 200
+        interval: 150
         repeat: false
         onTriggered: screenshotProcess.running = true
     }
 
     Process {
         id: screenshotProcess
-        // Wrapper: lower the panel, run maim, raise the panel
-        command: ["bash", "-c", "wmctrl -r quickshell -b remove,above; sleep 0.1; dwm-screenshot clip; wmctrl -r quickshell -b add,above"]
+        command: ["dwm-screenshot", "clip"]
     }
 
     MouseArea {

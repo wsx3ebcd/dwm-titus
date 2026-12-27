@@ -9,6 +9,15 @@
 
 set -euo pipefail
 
+# Lower the quickshell panel so maim's overlay covers it too
+lower_panel() {
+	wmctrl -r quickshell -b remove,above 2>/dev/null || true
+}
+
+raise_panel() {
+	wmctrl -r quickshell -b add,above 2>/dev/null || true
+}
+
 CLIP_CAPTURE_FILE=
 
 cleanup_clip_capture() {
@@ -92,6 +101,7 @@ save_capture() {
 	esac
 
 	capture_file=$(next_capture_path)
+	if [ "$mode" = "gui" ]; then lower_panel; fi
 	if maim "${maim_args[@]}" "$capture_file"; then
 		if [[ ! -s $capture_file ]]; then
 			printf 'dwm-screenshot: maim produced an empty capture\n' >&2
@@ -106,6 +116,7 @@ save_capture() {
 		return "$capture_status"
 	fi
 
+	if [ "$mode" = "gui" ]; then raise_panel; fi
 	if command -v notify-send >/dev/null 2>&1; then
 		notify-send -a dwm-titus 'Screenshot saved' "$capture_file" \
 			>/dev/null 2>&1 || true
@@ -131,6 +142,7 @@ copy_capture_to_clipboard() {
 	CLIP_CAPTURE_FILE=$(mktemp "$runtime_dir/clipboard.XXXXXX.png")
 	capture_file=$CLIP_CAPTURE_FILE
 
+	lower_panel
 	if maim --hidecursor --select --bordersize 2 --color "${DWM_SCREENSHOT_COLOR:-0.506,0.631,0.757,0.7}" "$capture_file"; then
 		if [[ ! -s $capture_file ]]; then
 			printf 'dwm-screenshot: maim produced an empty capture\n' >&2
@@ -150,6 +162,7 @@ copy_capture_to_clipboard() {
 		fi
 	fi
 
+	raise_panel
 	cleanup_clip_capture
 	CLIP_CAPTURE_FILE=
 	trap - EXIT HUP INT TERM
