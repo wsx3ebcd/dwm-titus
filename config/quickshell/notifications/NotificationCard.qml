@@ -14,29 +14,29 @@ Rectangle {
 
     function startDismiss() {
         root.dismissing = true;
-        root.slideIn = 0;
+        root.shown = 0;
         dismissTimer.start();
     }
 
     Timer {
         id: dismissTimer
-        interval: Theme.reducedMotion ? 0 : 220
+        interval: Theme.reducedMotion ? 0 : 120
         onTriggered: root.dismiss()
     }
 
     Layout.fillWidth: true
     Layout.preferredHeight: Math.max(Theme.scaledSize(82), content.implicitHeight + Theme.scaledSize(28))
 
-    // Slide in from right on creation. Each card animates once.
-    property real slideIn: 0
+    // Quick fade in. The notification model replaces the whole JS array
+    // on every add/remove, so QML recreates all delegates. A fast fade
+    // (120ms) hides the recreation; a slide would replay on every card.
+    property real shown: 0
     property bool dismissing: false
-    Component.onCompleted: slideIn = 1
-    Behavior on slideIn {
-        NumberAnimation { duration: Theme.reducedMotion ? 0 : 250; easing.type: Easing.OutCubic }
+    Component.onCompleted: shown = 1
+    Behavior on shown {
+        NumberAnimation { duration: Theme.reducedMotion ? 0 : 120; easing.type: Easing.OutCubic }
     }
-    transform: Translate { x: (1 - root.slideIn) * (root.width + 20) }
-    opacity: Math.min(1, slideIn * 2)
-    clip: false
+    opacity: shown
     radius: Theme.popupRadius
     color: item.urgency === NotificationUrgency.Critical ? Theme.dangerSurface : Theme.surface
     border.color: item.urgency === NotificationUrgency.Critical ? Theme.danger : Theme.popupBorder
