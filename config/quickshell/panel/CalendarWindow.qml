@@ -31,9 +31,9 @@ ClickAwayPopup {
             anchors.fill: parent
             spacing: Theme.spacingSm
             RowLayout {
-                ShellButton { label: "<"; accessibleDescription: "Previous month"; onActivated: root.model.changeMonth(-1) }
+                IconButton { icon: "\uf053"; accessibleDescription: "Previous month"; onClicked: root.model.changeMonth(-1) }
                 UiText { Layout.fillWidth: true; text: root.model.monthTitle; color: Theme.menuText; horizontalAlignment: Text.AlignHCenter }
-                ShellButton { label: ">"; accessibleDescription: "Next month"; onActivated: root.model.changeMonth(1) }
+                IconButton { icon: "\uf054"; accessibleDescription: "Next month"; onClicked: root.model.changeMonth(1) }
             }
             GridLayout {
                 Layout.fillWidth: true
