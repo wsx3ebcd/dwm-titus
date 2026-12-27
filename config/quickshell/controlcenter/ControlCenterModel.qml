@@ -338,9 +338,18 @@ Scope {
                     }
                 }
                 if (themeName.length === 0) themeName = "unknown";
+                // Run post-theme hook (mybash/starship palette)
+                themeHookProcess.command = Commands.checkedCommand(["dwm-theme-hook.sh", themeName]);
+                themeHookProcess.running = true;
                 root.close();
             }
         }
+    }
+
+    Process {
+        id: themeHookProcess
+        command: ["sh", "-c", "exit 0"]
+        running: false
     }
 
     Process {
