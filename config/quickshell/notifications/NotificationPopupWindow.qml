@@ -16,7 +16,7 @@ PopupWindow {
     readonly property int edgeMargin: 0
 
     visible: panelWindow !== null && panelWindow.screen !== null
-        && notificationModel.notifications.length > 0
+        && stableModel.count > 0
     implicitWidth: popupWidth
     implicitHeight: Math.min(notificationsColumn.implicitHeight,
         panelWindow && panelWindow.screen
@@ -25,6 +25,51 @@ PopupWindow {
     anchor.rect.x: panelWindow ? Math.max(0, panelWindow.width - popupWidth) : 0
     anchor.rect.y: Theme.panelHeight + Theme.spacingXxs
     color: Theme.transparent
+
+    // Stable ListModel that only appends/removes individual rows.
+    // The Repeater tracks ListModel rows by index, so existing
+    // delegates survive when a new notification is added.
+    ListModel { id: stableModel }
+
+    Connections {
+        target: root.notificationModel
+        function onNotificationsChanged() { root.syncModel(); }
+    }
+    Component.onCompleted: syncModel()
+
+    function syncModel() {
+        var source = root.notificationModel.notifications;
+        // Build a set of current keys
+        var sourceKeys = {};
+        for (var i = 0; i < source.length; i++)
+            sourceKeys[source[i].key] = source[i];
+
+        // Remove items no longer in source (iterate backwards)
+        for (var r = stableModel.count - 1; r >= 0; r--) {
+            if (!sourceKeys[stableModel.get(r).key])
+                stableModel.remove(r);
+        }
+
+        // Build set of existing keys in model
+        var modelKeys = {};
+        for (var m = 0; m < stableModel.count; m++)
+            modelKeys[stableModel.get(m).key] = true;
+
+        // Add new items at their source position
+        for (var j = 0; j < source.length; j++) {
+            if (!modelKeys[source[j].key]) {
+                stableModel.insert(j, { key: source[j].key, itemIndex: j });
+            }
+        }
+    }
+
+    function sourceItem(key) {
+        var source = root.notificationModel.notifications;
+        for (var i = 0; i < source.length; i++) {
+            if (source[i].key === key) return source[i];
+        }
+        return null;
+    }
 
     Flickable {
         id: viewport
@@ -44,17 +89,19 @@ PopupWindow {
             spacing: Theme.spacingXxs
 
             Repeater {
-                model: root.notificationModel.notifications
+                model: stableModel
 
                 delegate: NotificationCard {
                     id: notificationCard
 
-                    required property var modelData
+                    required property string key
 
-                    item: notificationCard.modelData
-                    onDismiss: root.notificationModel.dismiss(notificationCard.modelData.key)
-                    onExpired: root.notificationModel.expire(notificationCard.modelData.key)
-                    onActionInvoked: identifier => root.notificationModel.invokeAction(notificationCard.modelData.key, identifier)
+                    readonly property var resolvedItem: root.sourceItem(notificationCard.key)
+                    item: notificationCard.resolvedItem
+                    visible: notificationCard.resolvedItem !== null
+                    onDismiss: root.notificationModel.dismiss(notificationCard.key)
+                    onExpired: root.notificationModel.expire(notificationCard.key)
+                    onActionInvoked: identifier => root.notificationModel.invokeAction(notificationCard.key, identifier)
                 }
             }
         }
