@@ -57,9 +57,12 @@ entry {
   font-size: 15px;
 }
 
-#password_entry,
-#username_entry {
-  min-width: 320px;
+/* The greeter hard-codes width_request=200 on both entries (CSS min-width
+   cannot widen them) and names them #prompt_entry, not #password_entry.
+   They are hexpand, so widen their parent box instead:
+   620 - 48 margins - 80 photo - 18 gap = about 470px entry. */
+#login_box {
+  min-width: 620px;
 }
 
 entry:focus {
@@ -140,6 +143,29 @@ button label {
   border: 1px solid @login_border;
   box-shadow: none;
   opacity: 1;
+}
+
+/* Host and clock are GtkSeparatorMenuItem (CSS node "separator", names
+   #host_menuitem and #clock_menuitem), so the menuitem rule misses them. */
+#panel_window menubar > separator#host_menuitem,
+#panel_window menubar > separator#clock_menuitem {
+  margin: 0 6px 14px 6px;
+  padding: 0 16px;
+  min-width: 0;
+  min-height: 40px;
+  border-radius: 999px;
+  color: #c4ceda;
+  background-color: rgba(17, 25, 35, 0.84);
+  background-image: none;
+  border: 1px solid @login_border;
+  box-shadow: none;
+  opacity: 1;
+}
+
+#panel_window menubar > separator#host_menuitem label,
+#panel_window menubar > separator#clock_menuitem label {
+  color: #c4ceda;
+  font-size: 13px;
 }
 
 #panel_window menubar > menuitem:hover {
