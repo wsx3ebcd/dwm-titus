@@ -12,17 +12,31 @@ Rectangle {
     signal expired
     signal actionInvoked(string identifier)
 
+    function startDismiss() {
+        root.dismissing = true;
+        root.slideIn = 0;
+        dismissTimer.start();
+    }
+
+    Timer {
+        id: dismissTimer
+        interval: Theme.reducedMotion ? 0 : 220
+        onTriggered: root.dismiss()
+    }
+
     Layout.fillWidth: true
     Layout.preferredHeight: Math.max(Theme.scaledSize(82), content.implicitHeight + Theme.scaledSize(28))
 
-    // Fade+scale in when a notification appears.
-    property real shown: 0
-    Component.onCompleted: shown = 1
-    Behavior on shown {
-        NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+    // Slide in from right, slide out to right on dismiss.
+    property real slideIn: 0
+    property bool dismissing: false
+    Component.onCompleted: slideIn = 1
+    Behavior on slideIn {
+        NumberAnimation { duration: Theme.reducedMotion ? 0 : 220; easing.type: Easing.OutCubic }
     }
-    opacity: shown
-    scale: 0.97 + 0.03 * shown
+    transform: Translate { x: (1 - root.slideIn) * (root.width + 20) }
+    opacity: slideIn
+    clip: false
     radius: Theme.popupRadius
     color: item.urgency === NotificationUrgency.Critical ? Theme.dangerSurface : Theme.surface
     border.color: item.urgency === NotificationUrgency.Critical ? Theme.danger : Theme.popupBorder
@@ -32,7 +46,7 @@ Rectangle {
         interval: Math.max(1, root.item.timeoutMs)
         running: root.item.timeoutMs > 0
         repeat: false
-        onTriggered: root.expired()
+        onTriggered: root.startDismiss()
     }
 
     // Clicking the body runs the client's default action, when it has one.
@@ -105,7 +119,7 @@ Rectangle {
         CloseButton {
             Layout.preferredWidth: implicitWidth
             Layout.preferredHeight: implicitHeight
-            onClicked: root.dismiss()
+            onClicked: root.startDismiss()
         }
     }
 
