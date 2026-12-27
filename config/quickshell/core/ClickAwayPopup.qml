@@ -24,7 +24,8 @@ PopupWindow {
     // screen pixel, so the card's 1px border is never split across two pixels.
     readonly property int grid: 4
     // The window starts just below the bar (the small top margin), on the grid.
-    readonly property int windowTop: Math.ceil((panelOffset + Theme.spacingXxs) / grid) * grid
+    readonly property real dpr: Theme.nativeScale
+    readonly property real windowTop: (Math.round(panelOffset * dpr) + Theme.popupGapPx) / dpr
     implicitHeight: targetWindow && targetWindow.screen ? Math.max(0, targetWindow.screen.height - windowTop) : 0
 
     anchor {
@@ -46,8 +47,8 @@ PopupWindow {
         // place the card on a 4px grid so its 1px border lands on whole screen
         // pixels at 1x, 1.25x, 1.5x and 2x scale (X11 at 120 DPI is 1.25x).
         // Side margin = the gap under the bar, measured in real screen pixels.
-        readonly property real dpr: Theme.nativeScale
-        readonly property real sideMargin: (Math.round(root.windowTop * dpr) - Math.round(root.panelOffset * dpr)) / dpr
+        readonly property real dpr: root.dpr
+        readonly property real sideMargin: Theme.popupGapPx / dpr
         // dwm draws the focused window's 1px border on the last screen column,
         // which eats the right gap. One extra screen pixel there evens it out.
         readonly property real rightMargin: sideMargin + 1 / dpr

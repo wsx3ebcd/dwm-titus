@@ -22,8 +22,8 @@ PopupWindow {
         panelWindow && panelWindow.screen
             ? Math.max(1, panelWindow.screen.height - Theme.panelHeight - edgeMargin) : 1)
     anchor.window: panelWindow
-    anchor.rect.x: panelWindow ? Math.max(0, panelWindow.width - popupWidth - 2 / Theme.nativeScale) : 0
-    anchor.rect.y: Theme.panelHeight + Theme.spacingXxs
+    anchor.rect.x: panelWindow ? Math.max(0, panelWindow.width - popupWidth - (Theme.popupGapPx + 1) / Theme.nativeScale) : 0
+    anchor.rect.y: (Math.round(Theme.panelHeight * Theme.nativeScale) + Theme.popupGapPx) / Theme.nativeScale
     color: Theme.transparent
 
     // Stable ListModel that only appends/removes individual rows.
@@ -75,8 +75,6 @@ PopupWindow {
         id: viewport
         objectName: "notificationViewport"
         anchors.fill: parent
-        // One screen pixel more on the right: dwm's window border uses the last column.
-        anchors.rightMargin: 1 / Theme.nativeScale
         contentWidth: width
         contentHeight: notificationsColumn.implicitHeight
         clip: true
