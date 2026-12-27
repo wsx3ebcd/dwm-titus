@@ -1537,6 +1537,13 @@ theme_set() {
 		printf 'dwm-settings-theme is unavailable\n' >&2
 		return 1
 	fi
+	# Write a lock file so dwm skips its automatic theme-apply.sh fork.
+	# dwm-settings-theme already runs theme-apply directly; the automatic
+	# fork from dwm's reload_config is redundant and causes a screen blink.
+	lock_dir="${XDG_STATE_HOME:-$HOME/.local/state}/dwm-titus/appearance"
+	mkdir -p "$lock_dir" 2>/dev/null
+	touch "$lock_dir/theme-apply.lock" 2>/dev/null
+
 	# Skip picom reload on color-only theme switch (no picom config changes).
 	# Skip cursor reload here — dwm's automatic theme-apply handles it.
 	if [ -n "$theme_managed_source" ]; then

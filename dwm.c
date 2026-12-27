@@ -4692,21 +4692,49 @@ reload_config(void)
 	load_rules_toml(toml_rules_path,     toml_rules_default_path);
 	if (dpy) grabkeys();
 
-	/* Spawn theme-apply script asynchronously to update terminal and rofi. */
+	/* Spawn theme-apply script asynchronously to update terminal and rofi.
+	 * Skip when a recent suppress lock exists — dwm-settings-theme already
+	 * ran theme-apply directly and the fork would be a redundant second run
+	 * that causes a visible screen blink. The lock is a plain file; its
+	 * presence within the last 10 seconds suppresses the fork. */
 	{
-		pid_t pid = fork();
-		if (pid == 0) {
-			/* child: run the theme helper from the resolved data directory */
-			char script[PATH_MAX];
-			if (dwm_data_dir[0] != '\0' &&
-			    pathjoin(script, sizeof(script), dwm_data_dir,
-			             "scripts/theme-apply.sh") &&
-			    setenv("DWM_THEME_APPLY_AUTOMATIC", "1", 1) == 0) {
-				execl(script, script, (char *)NULL);
-			}
-			_exit(0);
+		int skip_fork = 0;
+		const char *state = getenv("XDG_STATE_HOME");
+		char lockpath[PATH_MAX];
+		if (state && state[0] == '/') {
+			snprintf(lockpath, sizeof(lockpath),
+			         "%s/dwm-titus/appearance/theme-apply.lock", state);
+		} else {
+			const char *home = getenv("HOME");
+			if (home)
+				snprintf(lockpath, sizeof(lockpath),
+				         "%s/.local/state/dwm-titus/appearance/theme-apply.lock", home);
+			else
+				lockpath[0] = '\0';
 		}
-		/* parent continues; child is reaped by existing SIGCHLD handler */
+		if (lockpath[0]) {
+			struct stat st;
+			if (stat(lockpath, &st) == 0) {
+				time_t now = time(NULL);
+				if (now - st.st_mtime < 10)
+					skip_fork = 1;
+			}
+		}
+		if (!skip_fork) {
+			pid_t pid = fork();
+			if (pid == 0) {
+				/* child: run the theme helper from the resolved data directory */
+				char script[PATH_MAX];
+				if (dwm_data_dir[0] != '\0' &&
+				    pathjoin(script, sizeof(script), dwm_data_dir,
+				             "scripts/theme-apply.sh") &&
+				    setenv("DWM_THEME_APPLY_AUTOMATIC", "1", 1) == 0) {
+					execl(script, script, (char *)NULL);
+				}
+				_exit(0);
+			}
+			/* parent continues; child is reaped by existing SIGCHLD handler */
+		}
 	}
 }
 
