@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+set -uo pipefail
+
+PROFILES="laptop desktop server-local server-cloud office"
+MYBASH_THEME="${HOME}/.local/share/mybash/starship-theme"
+
+usage() {
+    printf 'Usage: dwm-profile <profile>\n\nProfiles:\n'
+    for p in $PROFILES; do printf '  %s\n' "$p"; done
+}
+
+apply_laptop() {
+    printf 'Applying laptop profile...\n'
+    # Starship theme: Jharokha (plum/clay)
+    bash "$MYBASH_THEME" jharokha 2>/dev/null || true
+    # TLP ThinkPad battery thresholds (save battery life)
+    if grep -qi thinkpad /sys/devices/virtual/dmi/id/product_family 2>/dev/null; then
+        printf '  ThinkPad detected\n'
+        # Show both batteries
+        for bat in /sys/class/power_supply/BAT*; do
+            name=$(basename "$bat")
+            cap=$(cat "$bat/capacity" 2>/dev/null || echo "?")
+            status=$(cat "$bat/status" 2>/dev/null || echo "?")
+            printf '  %s: %s%% (%s)\n' "$name" "$cap" "$status"
+        done
+    fi
+    # WiFi power save off for better latency
+    iwdev=$(iw dev 2>/dev/null | awk '/Interface/{print $2}' | head -1)
+    if [ -n "${iwdev:-}" ]; then
+        sudo iw "$iwdev" set power_save off 2>/dev/null && printf '  WiFi power save: off\n' || true
+    fi
+    printf 'Laptop profile active.\n'
+}
+
+apply_desktop() {
+    printf 'Applying desktop profile...\n'
+    bash "$MYBASH_THEME" rangrez 2>/dev/null || true
+    printf 'Desktop profile active.\n'
+}
+
+apply_server_local() {
+    printf 'Applying server-local profile...\n'
+    bash "$MYBASH_THEME" peacock 2>/dev/null || true
+    printf 'Server-local profile active.\n'
+}
+
+apply_server_cloud() {
+    printf 'Applying server-cloud profile...\n'
+    bash "$MYBASH_THEME" haveli 2>/dev/null || true
+    printf 'Server-cloud profile active.\n'
+}
+
+apply_office() {
+    printf 'Applying office profile...\n'
+    bash "$MYBASH_THEME" nord 2>/dev/null || true
+    printf 'Office profile active.\n'
+}
+
+case "${1:-}" in
+    laptop)       apply_laptop ;;
+    desktop)      apply_desktop ;;
+    server-local) apply_server_local ;;
+    server-cloud) apply_server_cloud ;;
+    office)       apply_office ;;
+    *)            usage; exit 1 ;;
+esac
