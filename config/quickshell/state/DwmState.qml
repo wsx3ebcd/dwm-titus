@@ -11,6 +11,8 @@ Scope {
     property var occupiedWorkspaces: []
     property var fullscreenMonitorIndexes: []
     property var runningApps: []
+    // Raw apps= value of the last parse; an identical block must not replace runningApps.
+    property string appsRaw: ""
     property string activeWindowTitle: "Desktop"
     property string activeWindowClass: "application-x-executable"
     property string statusText: ""
@@ -80,6 +82,8 @@ Scope {
                     return parseInt(monitor, 10);
                 }) : [];
             } else if (key === "apps") {
+                if (value === root.appsRaw) continue;
+                root.appsRaw = value;
                 root.runningApps = value.length > 0 ? value.split("|").map(function(app) {
                     const separator = app.indexOf(":");
                     return { "windowId": app.slice(0, separator), "appClass": app.slice(separator + 1) };

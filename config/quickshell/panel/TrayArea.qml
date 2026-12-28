@@ -15,6 +15,8 @@ RowLayout {
     // Running windows; a tray icon whose app has a window is shown there instead.
     property var runningApps: []
 
+    // Items in display order. Computed freely, but the Repeater only sees shownItems,
+    // which is replaced when the id list changes, so delegates (and a drag) survive.
     readonly property var visibleItems: {
         const items = SystemTray.items.values.filter(function(item) {
             const key = ((item.id || "") + " " + (item.title || "")).toLowerCase();
@@ -27,7 +29,10 @@ RowLayout {
         };
         return items.map((item, i) => ({ item: item, i: i })).sort((a, b) => (rank(a.item.id) - rank(b.item.id)) || (a.i - b.i)).map(e => e.item);
     }
-    visible: visibleItems.length > 0
+    readonly property string visibleKey: visibleItems.map(i => i.id).join("\n")
+    property var shownItems: []
+    onVisibleKeyChanged: shownItems = visibleItems
+    visible: shownItems.length > 0
     spacing: Theme.compactSpacing
 
     // Index of the gap (0..n) closest to x, in this row's coordinates.
@@ -66,12 +71,15 @@ RowLayout {
         }
     }
 
-    Component.onCompleted: Quickshell.execDetached(["mkdir", "-p", orderPath.substring(0, orderPath.lastIndexOf("/"))])
+    Component.onCompleted: {
+        shownItems = visibleItems;
+        Quickshell.execDetached(["mkdir", "-p", orderPath.substring(0, orderPath.lastIndexOf("/"))]);
+    }
 
     Repeater {
         id: itemRepeater
 
-        model: root.visibleItems
+        model: root.shownItems
 
         delegate: TrayItem {
             required property var modelData
@@ -81,12 +89,12 @@ RowLayout {
             lineRight: root.dropIndex === index + 1 && index === itemRepeater.count - 1
 
             trayItem: modelData
-            onDragMoved: (x, y) => {
+            onDragMoved: x => {
                 const gap = root.gapAt(x);
                 // No line where a drop would not move the icon.
                 root.dropIndex = (gap === index || gap === index + 1) ? -1 : gap;
             }
-            onDragDropped: (x, y, inside) => {
+            onDragDropped: x => {
                 const gap = root.gapAt(x);
                 root.dropIndex = -1;
                 root.commit(modelData.id, gap);
