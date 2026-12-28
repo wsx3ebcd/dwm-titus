@@ -511,6 +511,18 @@ xdg_autostart_started=0
 # Refresh generated entries first: an installer may have seeded user exclusions
 # after this user manager started, even when the wm shim already exists.
 if command -v systemctl >/dev/null 2>&1; then
+	# A login that follows an unclean end of the previous X session (X or dwm
+	# killed, so autostop never ran) finds the shim still active. Starting an
+	# active unit does nothing, so no XDG autostart app would launch. Stop the
+	# stale shim once per login session; a dwm restart keeps its session id.
+	wm_session_stamp=${XDG_RUNTIME_DIR:+$XDG_RUNTIME_DIR/dwm-titus/wm-session-id}
+	if [ -n "$wm_session_stamp" ] && [ -n "${XDG_SESSION_ID:-}" ]; then
+		if [ "$(cat "$wm_session_stamp" 2>/dev/null)" != "$XDG_SESSION_ID" ]; then
+			systemctl --user stop "$WM_GRAPHICAL_SESSION" 2>/dev/null || true
+			(umask 077 && mkdir -p -- "${wm_session_stamp%/*}" &&
+				printf '%s\n' "$XDG_SESSION_ID" >"$wm_session_stamp") 2>/dev/null || true
+		fi
+	fi
 	if systemctl --user daemon-reload 2>/dev/null &&
 		systemctl --user start "$WM_GRAPHICAL_SESSION" 2>/dev/null; then
 		xdg_autostart_started=1
