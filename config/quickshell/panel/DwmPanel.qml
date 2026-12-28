@@ -438,7 +438,7 @@ PanelWindow {
                             anchors.centerIn: parent
                             text: String.fromCodePoint(0xF00E0)
                             color: Theme.textStrong
-                            font.pixelSize: Theme.scaledFontSize(14 * 0.9, 8)
+                            font.pixelSize: Theme.scaledFontSize(14 * 1.2, 8)
                         }
 
                         MouseArea {
@@ -462,7 +462,7 @@ PanelWindow {
                             anchors.centerIn: parent
                             text: String.fromCodePoint(0xF061A)
                             color: Theme.textStrong
-                            font.pixelSize: Theme.scaledFontSize(14 * 0.9, 8)
+                            font.pixelSize: Theme.scaledFontSize(14 * 1.2, 8)
                         }
 
                         MouseArea {
@@ -485,8 +485,8 @@ PanelWindow {
                             id: vpnIcon
                             anchors.centerIn: parent
                             text: String.fromCodePoint(0xF0582)
-                            color: root.vpnActive ? Theme.accent : Theme.textStrong
-                            font.pixelSize: Theme.scaledFontSize(14 * 0.9, 8)
+                            color: Theme.textStrong
+                            font.pixelSize: Theme.scaledFontSize(14 * 1.2, 8)
                         }
 
                         MouseArea {
