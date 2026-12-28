@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import Quickshell.Widgets
 import qs.core
 
@@ -8,6 +9,8 @@ Rectangle {
 
     required property var app
     required property bool active
+    // Matching tray item, if any: right-click opens its menu.
+    property var trayItem: null
     signal focusRequested(string windowId)
 
     Layout.preferredWidth: Theme.pillHeight
@@ -35,12 +38,25 @@ Rectangle {
         source: Icons.launcherIcon(root.app.appClass)
     }
 
+    QsMenuAnchor {
+        id: trayMenu
+
+        menu: root.trayItem ? root.trayItem.menu : null
+        anchor.item: root
+    }
+
     MouseArea {
         id: appMouse
         anchors.fill: parent
         hoverEnabled: true
-        acceptedButtons: Qt.LeftButton
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
         cursorShape: Qt.PointingHandCursor
-        onClicked: root.focusRequested(root.app.windowId)
+        onClicked: mouse => {
+            if (mouse.button === Qt.RightButton) {
+                if (root.trayItem && root.trayItem.hasMenu) trayMenu.open();
+            } else {
+                root.focusRequested(root.app.windowId);
+            }
+        }
     }
 }

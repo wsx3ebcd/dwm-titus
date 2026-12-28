@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Services.SystemTray
 import qs.core
+import "../core/TrayMatch.js" as TrayMatch
 
 RowLayout {
     id: root
@@ -11,11 +12,14 @@ RowLayout {
     readonly property string orderPath: (Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") + "/.config")) + "/dwm-titus/tray-order.json"
     property var order: []
     property int dropIndex: -1
+    // Running windows; a tray icon whose app has a window is shown there instead.
+    property var runningApps: []
 
     readonly property var visibleItems: {
         const items = SystemTray.items.values.filter(function(item) {
             const key = ((item.id || "") + " " + (item.title || "")).toLowerCase();
-            return item.id !== "blueman" && item.id !== "blueman-applet" && key.indexOf("rustdesk") === -1;
+            if (item.id === "blueman" || item.id === "blueman-applet" || key.indexOf("rustdesk") !== -1) return false;
+            return !root.runningApps.some(app => TrayMatch.matches(item, app.appClass));
         });
         const rank = id => {
             const i = root.order.indexOf(id);
