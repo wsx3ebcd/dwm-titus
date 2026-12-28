@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import Quickshell.Io
+import Quickshell.Services.UPower
 import qs.core
 
 pragma ComponentBehavior: Bound
@@ -37,11 +37,34 @@ PanelWindow {
 
     required property var state
 
-    // Dual battery label for ThinkPads (BAT0 + BAT1)
-    property string dualBatteryLabel: root.powerModel.batteryPercent.toString() + "% - " + root.powerModel.batteryStatus
-    property int bat0Percent: -1
-    property int bat1Percent: -1
+    // Dual battery (ThinkPad BAT0 + BAT1) straight from UPower: event driven, no timer, no process.
+    readonly property var laptopBatteries: UPower.devices.values.filter(device => device.isLaptopBattery)
+    readonly property var bat0: laptopBatteries.find(device => device.nativePath === "BAT0") || null
+    readonly property var bat1: laptopBatteries.find(device => device.nativePath === "BAT1") || null
+    property int bat0Percent: bat0 ? Math.round(bat0.percentage * 100) : -1
+    property int bat1Percent: bat1 ? Math.round(bat1.percentage * 100) : -1
     property bool hasDualBattery: bat0Percent >= 0 && bat1Percent >= 0
+    property string bat0Status: bat0 ? statusName(bat0.state) : "unknown"
+    property string bat1Status: bat1 ? statusName(bat1.state) : "unknown"
+    property bool acOnline: !UPower.onBattery
+    property string dualBatteryLabel: hasDualBattery
+        ? "BAT0: " + bat0Percent + "% (" + bat0Status + ")  BAT1: " + bat1Percent + "% (" + bat1Status + ")"
+        : root.powerModel.batteryPercent.toString() + "% - " + root.powerModel.batteryStatus
+    // On AC + both idle → show plug icon like desktop
+    property bool showPlugIcon: acOnline && bat0Status !== "charging" && bat1Status !== "charging"
+    property bool vpnAvailable: false
+    property bool vpnActive: false
+    property bool batteryOpen: false
+    property bool systemOpen: false
+    property bool displayOpen: false
+    property bool vpnOpen: false
+
+    function statusName(state) {
+        if (state === UPowerDeviceState.Charging) return "charging";
+        if (state === UPowerDeviceState.Discharging) return "discharging";
+        if (state === UPowerDeviceState.FullyCharged) return "full";
+        return "idle";
+    }
 
     function batteryColor(status, percent) {
         if (status === "charging") return Theme.accent;
@@ -51,37 +74,6 @@ PanelWindow {
             return Theme.textStrong;               // normal drain
         }
         return Theme.text;  // idle / not charging — dimmer
-    }
-    property string bat0Status: "unknown"
-    property string bat1Status: "unknown"
-    property bool acOnline: false
-    // On AC + both idle → show plug icon like desktop
-    property bool showPlugIcon: acOnline && bat0Status !== "charging" && bat1Status !== "charging"
-    Timer {
-        id: batteryLabelTimer
-        interval: 5000
-        running: root.powerModel.batteryAvailable
-        repeat: true
-        triggeredOnStart: true
-        onTriggered: batteryLabelProcess.running = true
-    }
-    Process {
-        id: batteryLabelProcess
-        command: ["bash", "-c", "for b in /sys/class/power_supply/BAT*; do [ -d \"$b\" ] || continue; n=$(basename \"$b\"); c=$(cat \"$b/capacity\" 2>/dev/null); s=$(cat \"$b/status\" 2>/dev/null); printf \"%s: %s%% (%s)  \" \"$n\" \"$c\" \"$s\"; done; printf \"AC:%s\" \"$(cat /sys/class/power_supply/AC/online 2>/dev/null || echo 0)\""]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                var out = this.text.trim();
-                if (out.length > 0) root.dualBatteryLabel = out;
-                var m0 = out.match(/BAT0: (\d+)% \(([^)]+)\)/);
-                var m1 = out.match(/BAT1: (\d+)% \(([^)]+)\)/);
-                root.bat0Percent = m0 ? parseInt(m0[1]) : -1;
-                root.bat1Percent = m1 ? parseInt(m1[1]) : -1;
-                root.bat0Status = m0 ? m0[2].toLowerCase() : "unknown";
-                root.bat1Status = m1 ? m1[2].toLowerCase() : "unknown";
-                var ac = out.match(/AC:(\d)/);
-                root.acOnline = ac ? ac[1] === "1" : false;
-            }
-        }
     }
     required property var clock
     required property var updateCenterModel
@@ -378,6 +370,7 @@ PanelWindow {
                         visible: root.powerModel.batteryAvailable
                         Layout.preferredWidth: batteryRow.implicitWidth + Theme.compactWidgetHorizontalPadding * 2
                         Layout.preferredHeight: Theme.compactWidgetSize
+                        active: root.batteryOpen
                         hovered: batteryMouse.containsMouse
 
                         RowLayout {
@@ -428,6 +421,80 @@ PanelWindow {
                             id: batteryMouse
                             anchors.fill: parent
                             hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: root.popupRequested(root, "battery")
+                        }
+                    }
+
+                    PanelPill {
+                        visible: true
+                        Layout.preferredWidth: displayIcon.implicitWidth + Theme.compactWidgetHorizontalPadding * 2
+                        Layout.preferredHeight: Theme.compactWidgetSize
+                        active: root.displayOpen
+                        hovered: displayMouse.containsMouse
+
+                        IconText {
+                            id: displayIcon
+                            anchors.centerIn: parent
+                            text: String.fromCodePoint(0xF00E0)
+                            color: Theme.textStrong
+                            font.pixelSize: Theme.scaledFontSize(14 * 0.9, 8)
+                        }
+
+                        MouseArea {
+                            id: displayMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: root.popupRequested(root, "display")
+                        }
+                    }
+
+                    PanelPill {
+                        visible: true
+                        Layout.preferredWidth: systemIcon.implicitWidth + Theme.compactWidgetHorizontalPadding * 2
+                        Layout.preferredHeight: Theme.compactWidgetSize
+                        active: root.systemOpen
+                        hovered: systemMouse.containsMouse
+
+                        IconText {
+                            id: systemIcon
+                            anchors.centerIn: parent
+                            text: String.fromCodePoint(0xF061A)
+                            color: Theme.textStrong
+                            font.pixelSize: Theme.scaledFontSize(14 * 0.9, 8)
+                        }
+
+                        MouseArea {
+                            id: systemMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: root.popupRequested(root, "system")
+                        }
+                    }
+
+                    PanelPill {
+                        visible: root.vpnAvailable
+                        Layout.preferredWidth: vpnIcon.implicitWidth + Theme.compactWidgetHorizontalPadding * 2
+                        Layout.preferredHeight: Theme.compactWidgetSize
+                        active: root.vpnOpen
+                        hovered: vpnMouse.containsMouse
+
+                        IconText {
+                            id: vpnIcon
+                            anchors.centerIn: parent
+                            text: String.fromCodePoint(0xF0582)
+                            color: root.vpnActive ? Theme.accent : Theme.textStrong
+                            font.pixelSize: Theme.scaledFontSize(14 * 0.9, 8)
+                        }
+
+                        MouseArea {
+                            id: vpnMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: root.popupRequested(root, "vpn")
                         }
                     }
 

@@ -17,6 +17,7 @@ import qs.network
 import qs.overview
 import qs.notifications
 import qs.panel
+import qs.extras
 import qs.power
 import qs.settings
 import qs.state
@@ -61,6 +62,10 @@ ShellRoot {
         if (popupId !== "network") networkModel.close();
         if (popupId !== "power") powerMenuModel.close("panel");
         if (popupId !== "updatecenter") updateCenterModel.close();
+        if (popupId !== "battery") batteryWindow.close();
+        if (popupId !== "system") systemWindow.close();
+        if (popupId !== "display") displayWindow.close();
+        if (popupId !== "vpn") vpnWindow.close();
         root.selectedPanelWindow = panel;
     }
 
@@ -74,6 +79,18 @@ ShellRoot {
         } else if (popupId === "weather") {
             if (!samePanel) weatherModel.close();
             weatherModel.toggle();
+        } else if (popupId === "battery") {
+            if (!samePanel) batteryWindow.close();
+            batteryWindow.toggle();
+        } else if (popupId === "system") {
+            if (!samePanel) systemWindow.close();
+            systemWindow.toggle();
+        } else if (popupId === "display") {
+            if (!samePanel) displayWindow.close();
+            displayWindow.toggle();
+        } else if (popupId === "vpn") {
+            if (!samePanel) vpnWindow.close();
+            vpnWindow.toggle();
         }
         else if (popupId === "updatecenter") {
             root.updateCenterAnchorX = panel.updateCenterAnchorX();
@@ -83,6 +100,10 @@ ShellRoot {
     }
 
     function openCommandMenu(screen) {
+        batteryWindow.close();
+        systemWindow.close();
+        displayWindow.close();
+        vpnWindow.close();
         calendarModel.close();
         weatherModel.close();
         networkModel.close();
@@ -479,6 +500,62 @@ ShellRoot {
 
         function toggle(): void {
             powerMenuModel.toggle();
+        }
+    }
+
+    IpcHandler {
+        target: "battery"
+
+        function close(): void { batteryWindow.close(); }
+        function open(): void {
+            root.selectPanelPopup(root.activePanelWindow, "battery");
+            batteryWindow.open = true;
+        }
+        function toggle(): void {
+            root.selectPanelPopup(root.activePanelWindow, "battery");
+            batteryWindow.toggle();
+        }
+    }
+
+    IpcHandler {
+        target: "system"
+
+        function close(): void { systemWindow.close(); }
+        function open(): void {
+            root.selectPanelPopup(root.activePanelWindow, "system");
+            systemWindow.open = true;
+        }
+        function toggle(): void {
+            root.selectPanelPopup(root.activePanelWindow, "system");
+            systemWindow.toggle();
+        }
+    }
+
+    IpcHandler {
+        target: "display"
+
+        function close(): void { displayWindow.close(); }
+        function open(): void {
+            root.selectPanelPopup(root.activePanelWindow, "display");
+            displayWindow.open = true;
+        }
+        function toggle(): void {
+            root.selectPanelPopup(root.activePanelWindow, "display");
+            displayWindow.toggle();
+        }
+    }
+
+    IpcHandler {
+        target: "vpn"
+
+        function close(): void { vpnWindow.close(); }
+        function open(): void {
+            root.selectPanelPopup(root.activePanelWindow, "vpn");
+            vpnWindow.open = true;
+        }
+        function toggle(): void {
+            root.selectPanelPopup(root.activePanelWindow, "vpn");
+            vpnWindow.toggle();
         }
     }
 
@@ -1323,6 +1400,12 @@ ShellRoot {
             powerModel: powerModel
             powerMenuModel: powerMenuModel
             updateCenterModel: updateCenterModel
+            vpnAvailable: vpnWindow.available
+            vpnActive: vpnWindow.active
+            batteryOpen: batteryWindow.open
+            systemOpen: systemWindow.open
+            displayOpen: displayWindow.open
+            vpnOpen: vpnWindow.open
             primaryPanel: modelData === Quickshell.screens[0]
             themeReady: appearanceModel.snapshotParsed
             onPopupRequested: (panel, popupId) => root.requestPanelPopup(panel, popupId)
@@ -1332,6 +1415,11 @@ ShellRoot {
 
     CalendarWindow { model: calendarModel; panelWindow: root.activePanelWindow }
     WeatherWindow { model: weatherModel; panelWindow: root.activePanelWindow }
+
+    BatteryWindow { id: batteryWindow; panelWindow: root.activePanelWindow }
+    SystemWindow { id: systemWindow; panelWindow: root.activePanelWindow }
+    DisplayWindow { id: displayWindow; panelWindow: root.activePanelWindow }
+    VpnWindow { id: vpnWindow; panelWindow: root.activePanelWindow; networkModel: networkModel }
 
     NetworkWindow {
         networkModel: networkModel
