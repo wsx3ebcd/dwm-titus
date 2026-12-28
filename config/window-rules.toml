@@ -74,8 +74,7 @@ rules = [
   # ── RustDesk ─────────────────────────────────────────────────────────────
   # Hide the connection manager window (keeps process alive for remote access)
   # The cm window title is like "web-2 - RustDesk" when someone connects.
-  # Match by class "rustdesk" and title containing "RustDesk" (but not the tray).
-  # tags=0 keeps it on current desktop but we never want to see it, so use an
-  # unused tag.
-  { class="rustdesk", title="RustDesk", tags=9, isfloating=1, noswallow=1 },
+  # Match by class "rustdesk" and title containing " - RustDesk" (the dash+space
+  # ensures we don't match the main app window "rustdesk").
+  { class="rustdesk", title=" - RustDesk", tags=9, isfloating=1, noswallow=1 },
 ]
