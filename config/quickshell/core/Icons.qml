@@ -18,12 +18,35 @@ Singleton {
         }
     }
 
+    // Terminals ship raw, theme-less icons (e.g. a flat black square for
+    // Alacritty). Show the active icon theme's own terminal icon instead.
+    readonly property var terminalClasses: ["alacritty", "com.alacritty.alacritty", "kitty", "ghostty", "com.mitchellh.ghostty", "foot", "footclient", "wezterm", "org.wezfurlong.wezterm"]
+    readonly property var terminalIcons: ["utilities-terminal", "org.gnome.Terminal", "terminal", "gnome-terminal", "xterm"]
+
+    function terminalIcon(iconName) {
+        if (root.terminalClasses.indexOf(iconName.toLowerCase()) < 0) {
+            return "";
+        }
+        for (let i = 0; i < root.terminalIcons.length; i++) {
+            const path = Quickshell.iconPath(root.terminalIcons[i], true);
+            if (path.length > 0) {
+                return path;
+            }
+        }
+        return "";
+    }
+
     function launcherIcon(iconName) {
         // Read the revision so the caller's binding re-evaluates when the
         // asynchronous desktop entry scan completes.
         root.desktopEntryRevision;
 
         if (iconName.length > 0) {
+            const term = root.terminalIcon(iconName);
+            if (term.length > 0) {
+                return term;
+            }
+
             const direct = Quickshell.iconPath(iconName, true);
             if (direct.length > 0) {
                 return direct;
