@@ -61,8 +61,9 @@ Or use the [Control Center](./control-center.html) -> **System Health**.
 **Black screen / returns immediately to login:**
 - Run `dwm-diagnostics` and resolve any required X11/session failures.
 - Preview required packages with `./install.sh --dry-run --profile core`.
-- Check that `.xinitrc` exists and launches dwm; the shipped template ends with
-  `dbus-run-session -- sh -c 'exec dwm'`
+- Check that `.xinitrc` exists and launches dwm; the shipped template runs
+  `exec dwm` on the systemd user bus (`$XDG_RUNTIME_DIR/bus`) and falls back to
+  `dbus-run-session -- sh -c 'exec dwm'` only when that bus is missing
 - Run `startx` from a TTY to see error output in the terminal
 
 **`dwm: cannot open display`:**
