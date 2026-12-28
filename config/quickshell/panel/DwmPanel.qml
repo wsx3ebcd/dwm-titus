@@ -507,14 +507,14 @@ PanelWindow {
                         visible: true
                         Layout.preferredWidth: rustdeskIcon.implicitWidth + Theme.compactWidgetHorizontalPadding * 2
                         Layout.preferredHeight: Theme.compactWidgetSize
-                        active: root.rustdeskOpen || root.rustdeskModel.connected
+                        active: root.rustdeskOpen
                         hovered: rustdeskMouse.containsMouse
 
                         RustDeskLogo {
                             id: rustdeskIcon
                             anchors.centerIn: parent
                             size: Theme.scaledFontSize(14 * 1.2, 8)
-                            color: root.rustdeskModel.connected ? Theme.accent : Theme.textStrong
+                            color: Theme.textStrong
                         }
 
                         MouseArea {
