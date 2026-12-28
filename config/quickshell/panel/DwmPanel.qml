@@ -60,6 +60,7 @@ PanelWindow {
     property bool systemOpen: false
     property bool displayOpen: false
     property bool vpnOpen: false
+    property bool rustdeskOpen: false
 
     function statusName(state) {
         if (state === UPowerDeviceState.Charging) return "charging";
@@ -86,6 +87,7 @@ PanelWindow {
     required property var panelSettingsModel
     required property var powerModel
     required property var powerMenuModel
+    required property var rustdeskModel
     required property bool primaryPanel
     property bool themeReady: false
 
@@ -501,6 +503,32 @@ PanelWindow {
                     }
 
                     PanelPill {
+                        id: rustdeskPill
+                        visible: true
+                        Layout.preferredWidth: rustdeskIcon.implicitWidth + Theme.compactWidgetHorizontalPadding * 2
+                        Layout.preferredHeight: Theme.compactWidgetSize
+                        active: root.rustdeskOpen || root.rustdeskModel.connected
+                        hovered: rustdeskMouse.containsMouse
+
+                        IconText {
+                            id: rustdeskIcon
+                            anchors.centerIn: parent
+                            // Monitor/screen icon (nf-md-monitor) as RustDesk symbol
+                            text: String.fromCodePoint(0xF0379)
+                            color: root.rustdeskModel.connected ? Theme.accent : Theme.textStrong
+                            font.pixelSize: Theme.scaledFontSize(14 * 1.1, 8)
+                        }
+
+                        MouseArea {
+                            id: rustdeskMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: root.popupRequested(root, "rustdesk")
+                        }
+                    }
+
+                    PanelPill {
                         visible: root.panelSettingsModel.widgetEnabled("bluetooth")
                         Layout.preferredWidth: bluetoothRow.implicitWidth + Theme.compactWidgetHorizontalPadding * 2
                         Layout.preferredHeight: Theme.compactWidgetSize
@@ -706,6 +734,17 @@ PanelWindow {
         anchorWindow: root
         anchorItem: screenshotButton
         label: "Screenshot to clipboard (Super+Ctrl+P)"
+        anchorY: Theme.panelHeight + Theme.spacingMd
+        rightAligned: true
+    }
+
+    PanelTooltip {
+        visible: rustdeskMouse.containsMouse && !root.rustdeskOpen
+        anchorWindow: root
+        anchorItem: rustdeskPill
+        label: root.rustdeskModel.connected 
+            ? ("Connected: " + root.rustdeskModel.remoteUser)
+            : "RustDesk"
         anchorY: Theme.panelHeight + Theme.spacingMd
         rightAligned: true
     }
