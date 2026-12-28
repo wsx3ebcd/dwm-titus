@@ -222,71 +222,9 @@ ClickAwayPopup {
                 label: "Media"
             }
 
-            Rectangle {
+            MediaCard {
                 Layout.fillWidth: true
-                Layout.preferredHeight: Theme.scaledSize(54)
-                color: Theme.controlNormalFill
-                radius: Theme.radius
-                border.color: Theme.controlNormalBorder
-                border.width: Theme.controlBorderWidth
-
-                Column {
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    anchors.leftMargin: 12
-                    anchors.rightMargin: 12
-                    spacing: Theme.compactSpacing
-
-                    Text {
-                        width: parent.width
-                        text: root.controlsModel.mediaText
-                        color: Theme.text
-                        font.family: Theme.fontFamily
-                        font.pixelSize: Theme.panelFontSize
-                        font.bold: true
-                        elide: Text.ElideRight
-                    }
-
-                    Text {
-                        width: parent.width
-                        visible: root.controlsModel.mediaPlayer.length > 0
-                        text: root.controlsModel.mediaPlayer
-                        color: Theme.textMuted
-                        font.family: Theme.fontFamily
-                        font.pixelSize: Theme.smallFontSize
-                        elide: Text.ElideRight
-                    }
-                }
-            }
-
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: Theme.listSpacing * 2
-
-                ControlsActionButton {
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: root.actionButtonHeight
-                    label: "Previous"
-                    enabled: !root.controlsModel.busy && root.controlsModel.mediaPlayer.length > 0
-                    onActivated: root.controlsModel.mediaPrevious()
-                }
-
-                ControlsActionButton {
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: root.actionButtonHeight
-                    label: "Play/Pause"
-                    enabled: !root.controlsModel.busy && root.controlsModel.mediaPlayer.length > 0
-                    onActivated: root.controlsModel.mediaPlayPause()
-                }
-
-                ControlsActionButton {
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: root.actionButtonHeight
-                    label: "Next"
-                    enabled: !root.controlsModel.busy && root.controlsModel.mediaPlayer.length > 0
-                    onActivated: root.controlsModel.mediaNext()
-                }
+                active: root.visible
             }
         }
     }
