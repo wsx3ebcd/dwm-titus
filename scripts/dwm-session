@@ -1,0 +1,15 @@
+#!/bin/sh
+# Session entry for display managers (LightDM, SDDM). Gives the session what
+# scripts/.xinitrc gives a startx login: a per-machine display fix and the
+# systemd user bus. The display manager's Xsession already merges Xresources.
+display_setup=$HOME/.config/dwm-titus/startx-headless-display.sh
+if [ -x "$display_setup" ]; then
+	"$display_setup"
+fi
+# One bus for services and apps; the Xsession fallback would start a private one.
+bus="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/bus"
+if [ -S "$bus" ]; then
+	DBUS_SESSION_BUS_ADDRESS="unix:path=$bus"
+	export DBUS_SESSION_BUS_ADDRESS
+fi
+exec dwm "$@"
