@@ -513,7 +513,7 @@ PanelWindow {
                         RustDeskLogo {
                             id: rustdeskIcon
                             anchors.centerIn: parent
-                            size: Theme.scaledFontSize(14 * 1.2, 8)
+                            size: Theme.scaledFontSize(14 * 0.8, 8)
                             color: Theme.textStrong
                         }
 

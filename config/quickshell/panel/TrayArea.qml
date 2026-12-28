@@ -7,7 +7,8 @@ RowLayout {
     id: root
 
     readonly property var visibleItems: SystemTray.items.values.filter(function(item) {
-        return item.id !== "blueman" && item.id !== "blueman-applet" && item.id !== "rustdesk";
+        const key = ((item.id || "") + " " + (item.title || "")).toLowerCase();
+        return item.id !== "blueman" && item.id !== "blueman-applet" && key.indexOf("rustdesk") === -1;
     })
     visible: visibleItems.length > 0
     spacing: Theme.compactSpacing
