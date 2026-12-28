@@ -150,7 +150,8 @@ Rectangle {
         }
 
         onPositionChanged: mouse => {
-            if (!(mouse.buttons & Qt.LeftButton)) return;
+            // mouse.buttons reads 0 here on X11 (seen live), so use the pressed state.
+            if (!trayMouse.pressed) return;
             if (!root.dragging && Math.abs(mouse.x - root.pressX) > 6) {
                 root.dragging = true;
             }

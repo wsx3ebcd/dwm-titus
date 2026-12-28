@@ -77,7 +77,11 @@ RowLayout {
             lineRight: root.dropIndex === index + 1 && index === itemRepeater.count - 1
 
             trayItem: modelData
-            onDragMoved: (x, y) => root.dropIndex = root.gapAt(x)
+            onDragMoved: (x, y) => {
+                const gap = root.gapAt(x);
+                // No line where a drop would not move the icon.
+                root.dropIndex = (gap === index || gap === index + 1) ? -1 : gap;
+            }
             onDragDropped: (x, y, inside) => {
                 const gap = root.gapAt(x);
                 root.dropIndex = -1;
