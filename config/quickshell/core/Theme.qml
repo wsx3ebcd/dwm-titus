@@ -19,6 +19,8 @@ Singleton {
     property string borderStrong: "#81A1C1"
     property string text: "#D8DEE9"
     property string textStrong: "#ECEFF4"
+    // R logo leg: same terracotta on every theme; the body follows textStrong
+    readonly property string logoAccent: "#B6482B"
     property string paletteTextMuted: "#D8DEE9"
     readonly property string textMuted: highContrast ? text : paletteTextMuted
     property string placeholder: "#4C566A"

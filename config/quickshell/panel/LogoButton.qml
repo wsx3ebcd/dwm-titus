@@ -18,7 +18,7 @@ PanelPill {
         anchors.centerIn: parent
         width: Theme.scaledSize(24)
         height: Theme.scaledSize(25.2)
-        source: Qt.resolvedUrl("../assets/branding/rahuljangir-soft-notch-r-mono.svg")
+        source: Qt.resolvedUrl("../assets/branding/rahuljangir-soft-notch-r-body.svg")
         sourceSize: Qt.size(96, 96)
         fillMode: Image.PreserveAspectFit
         asynchronous: true
@@ -32,6 +32,17 @@ PanelPill {
         source: logoSource
         colorization: 1.0
         colorizationColor: Theme.textStrong
+        visible: logoSource.status === Image.Ready
+    }
+
+    Image {
+        anchors.fill: logoSource
+        source: Qt.resolvedUrl("../assets/branding/rahuljangir-soft-notch-r-leg.svg")
+        sourceSize: Qt.size(96, 96)
+        fillMode: Image.PreserveAspectFit
+        asynchronous: true
+        smooth: true
+        mipmap: true
         visible: logoSource.status === Image.Ready
     }
 
