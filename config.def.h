@@ -3,7 +3,7 @@
 /* appearance */
 /* Set this to your monitor's refresh rate (e.g., 60, 120, 144, 165) */
 static const unsigned int refresh_rate = 60;    /* matches dwm's mouse event processing to your monitor's refresh rate for smoother window interactions */
-static const unsigned int enable_noborder = 0;  /* 0=border always shown, even for one window (fullscreen still has none); 1=hide it for a lone tiled window */
+static const unsigned int enable_noborder = 1;  /* 1=hide the border for a lone tiled window (default); 0=always show it */
 static const int cursorwarp         = 1;        /* 1 means warp cursor to center of focused window/monitor */
 static const unsigned int snap      = 32;       /* snap pixel */
 static const int swallowfloating    = 0;        /* 1 means swallow floating windows by default */
