@@ -74,6 +74,21 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         raise ValueError("Weather service redirected the request; try again later")
 
 
+def parse_forecast(value, suffix):
+    """Up to three days from the same j1 response; a missing forecast is not an error."""
+    days = []
+    try:
+        for day in value["weather"][:3]:
+            hourly = day["hourly"]
+            code = str(int(hourly[len(hourly) // 2]["weatherCode"]))
+            high, low = str(int(float(day["maxtemp" + suffix]))), str(int(float(day["mintemp" + suffix])))
+            date = time.strptime(day["date"], "%Y-%m-%d")
+            days.append({"date": time.strftime("%Y-%m-%d", date), "code": code, "max": high, "min": low})
+    except (KeyError, IndexError, TypeError, ValueError):
+        return []
+    return days
+
+
 def parse_weather(value, unit):
     try:
         current = value["current_condition"][0]
@@ -93,6 +108,8 @@ def parse_weather(value, unit):
                 raise ValueError("Invalid weather reading")
         if not isinstance(result["description"], str) or len(result["description"]) > MAX_FIELD:
             raise ValueError("Invalid weather description")
+        result["code"] = str(current.get("weatherCode", ""))[:8]
+        result["forecast"] = parse_forecast(value, suffix)
         return result
     except (KeyError, IndexError, TypeError) as error:
         raise ValueError("Weather service returned an incomplete response") from error
