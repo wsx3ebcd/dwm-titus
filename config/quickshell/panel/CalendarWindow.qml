@@ -39,31 +39,6 @@ ClickAwayPopup {
             anchors.fill: parent
             spacing: Theme.popupSpacing
 
-            // Time and full date. Updates only while the panel is open (it is not built otherwise).
-            ColumnLayout {
-                Layout.fillWidth: true
-                spacing: Theme.compactSpacing
-
-                Text {
-                    text: root.model.timeText
-                    color: Theme.textStrong
-                    font.family: Theme.fontFamily
-                    font.pixelSize: Theme.scaledSize(28)
-                    font.bold: true
-                }
-
-                Text {
-                    Layout.fillWidth: true
-                    text: root.model.dateText
-                    color: Theme.menuMutedText
-                    font.family: Theme.fontFamily
-                    font.pixelSize: Theme.panelFontSize
-                    elide: Text.ElideRight
-                }
-            }
-
-            PanelSeparator {}
-
             RowLayout {
                 Layout.fillWidth: true
                 spacing: Theme.rowSpacing
@@ -150,45 +125,6 @@ ClickAwayPopup {
                             font.family: Theme.fontFamily
                             font.pixelSize: cell.weekCell ? Theme.fontCaptionSize : Theme.panelFontSize
                             font.bold: !cell.weekCell && cell.day.today
-                        }
-                    }
-                }
-            }
-
-            PanelSeparator {}
-
-            // World clock: two zones, set in CalendarModel.zones.
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: Theme.rowSpacing
-
-                Repeater {
-                    model: root.model.zones
-                    delegate: ColumnLayout {
-                        id: zoneItem
-                        required property int index
-                        required property string modelData
-                        Layout.fillWidth: true
-                        Layout.preferredWidth: 1
-                        spacing: Theme.compactSpacing
-
-                        Text {
-                            Layout.fillWidth: true
-                            text: zoneItem.modelData.split("/").pop().replace(/_/g, " ").toUpperCase()
-                            color: Theme.menuMutedText
-                            font.family: Theme.fontFamily
-                            font.pixelSize: Theme.fontCaptionSize
-                            font.bold: true
-                            font.letterSpacing: Theme.panelMetaLetterSpacing
-                            elide: Text.ElideRight
-                        }
-
-                        Text {
-                            Layout.fillWidth: true
-                            text: root.model.zoneTimes[zoneItem.index] || "--"
-                            color: Theme.textStrong
-                            font.family: Theme.fontFamily
-                            font.pixelSize: Theme.panelFontSize
                         }
                     }
                 }

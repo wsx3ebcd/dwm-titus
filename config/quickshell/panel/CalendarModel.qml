@@ -1,16 +1,10 @@
 import QtQuick
 import Quickshell
-import Quickshell.Io
 
 Scope {
     id: root
     property bool visible: false
     property double timestamp: Date.now()
-    // World clock zones (IANA names). Edit here to change the two shown zones.
-    property var zones: ["Asia/Kolkata", "UTC"]
-    property var zoneTimes: ["", ""]
-    readonly property string timeText: Qt.formatTime(new Date(root.timestamp), "h:mm AP")
-    readonly property string dateText: Qt.formatDate(new Date(root.timestamp), "dddd, d MMMM yyyy")
     readonly property var weekNumbers: {
         const out = [];
         for (let row = 0; row < 6; row++) {
@@ -47,21 +41,4 @@ Scope {
     }
     function toggle() { if (!root.visible) root.today(); root.visible = !root.visible; }
     function close() { root.visible = false; }
-
-    // Zone clocks refresh on open and on each minute tick, only while visible.
-    function refreshZones() {
-        if (!root.visible || zoneProcess.running) return;
-        const valid = root.zones.filter(zone => /^[A-Za-z0-9_+\-\/]+$/.test(zone));
-        zoneProcess.command = ["sh", "-c", 'for z; do TZ="$z" date "+%-I:%M %p"; done', "sh"].concat(valid);
-        zoneProcess.running = true;
-    }
-    onVisibleChanged: refreshZones()
-    onTimestampChanged: refreshZones()
-
-    Process {
-        id: zoneProcess
-        stdout: StdioCollector {
-            onStreamFinished: root.zoneTimes = this.text.trim().split("\n")
-        }
-    }
 }
