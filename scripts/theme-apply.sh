@@ -369,6 +369,12 @@ TERM_C15="$(theme_get term_color15)"
 DARK_MODE="$(theme_get dark_mode)"
 [[ "$DARK_MODE" != "false" ]] && DARK_MODE="true" # default to dark if unset
 CURSOR_SIZE=32
+# Per-machine cursor size written by dwm-display-profile apply (<profile>.scale).
+DISPLAY_SCALE_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/dwm-titus/display-scale.Xresources"
+if [[ -r $DISPLAY_SCALE_FILE ]]; then
+	DISPLAY_SCALE_CURSOR=$(sed -n 's/^Xcursor\.size:[[:space:]]*\([0-9]\{2,3\}\)[[:space:]]*$/\1/p' "$DISPLAY_SCALE_FILE" | head -n 1)
+	[[ -z $DISPLAY_SCALE_CURSOR ]] || CURSOR_SIZE=$DISPLAY_SCALE_CURSOR
+fi
 if [[ "$DARK_MODE" == "true" ]]; then
 	CURSOR_THEME="Capitaine-Cursors-White"
 else

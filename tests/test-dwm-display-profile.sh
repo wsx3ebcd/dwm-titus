@@ -33,6 +33,7 @@ env_common=(
 	DWM_XRANDR_OUT="$work/xrandr"
 	HOME="$work/home"
 	PATH="$work/bin:/usr/bin:/bin"
+	DISPLAY=
 )
 
 mkdir -p "$work/home"
@@ -54,3 +55,31 @@ if env "${env_common[@]}" "$BASH_BIN" "$HELPER" apply ../bad 2>"$work/err"; then
 	exit 1
 fi
 grep -Fq "invalid profile name" "$work/err"
+
+# Per-machine scale: auto DPI from the physical size, sidecar override, cursor size.
+scale="$work/home/.config/dwm-titus/display-scale.Xresources"
+env "${env_common[@]}" XDG_CONFIG_HOME="$work/home/.config" "$BASH_BIN" "$HELPER" apply desk
+grep -Fqx "Xft.dpi: 96" "$scale"
+if grep -q Xcursor "$scale"; then exit 1; fi
+
+cat >"$work/bin/xrandr" <<'SCRIPT'
+#!/bin/sh
+if [ "$1" = "--query" ]; then
+	if [ -n "$DWM_FAKE_MM" ]; then
+		printf '%s\n' "$DWM_FAKE_MM"
+	fi
+	exit 0
+fi
+SCRIPT
+env "${env_common[@]}" DWM_FAKE_MM="eDP-1 connected primary 1920x1080+0+0 (normal) 309mm x 174mm" \
+	"$BASH_BIN" "$HELPER" dpi >"$work/dpi"
+grep -Fqx 120 "$work/dpi"
+env "${env_common[@]}" DWM_FAKE_MM="DP-0 connected primary 1920x1080+0+0 (normal) 602mm x 343mm" \
+	"$BASH_BIN" "$HELPER" dpi >"$work/dpi"
+grep -Fqx 96 "$work/dpi"
+
+printf 'dpi=110\ncursor-size=24\n' >"$work/profiles/desk.scale"
+env "${env_common[@]}" XDG_CONFIG_HOME="$work/home/.config" DWM_FAKE_MM="DP-0 connected primary 1920x1080+0+0 (normal) 602mm x 343mm" \
+	"$BASH_BIN" "$HELPER" apply desk
+grep -Fqx "Xft.dpi: 110" "$scale"
+grep -Fqx "Xcursor.size: 24" "$scale"

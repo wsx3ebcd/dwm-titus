@@ -11,6 +11,8 @@ Usage:
   dwm-display-profile apply <profile>
   dwm-display-profile current
   dwm-display-profile template
+  dwm-display-profile dpi
+  dwm-display-profile scale <profile>   (re-apply only DPI and cursor size)
 
 Profiles live in:
   $profile_dir
@@ -19,6 +21,13 @@ Each non-empty, non-comment line starts with an output name followed by xrandr
 options for that output. Example:
   HDMI-1 --primary --mode 1920x1080 --rate 60
   DP-1 --off
+
+Optional scale file next to the profile, <profile>.scale, with lines:
+  dpi=96
+  cursor-size=24
+Without it, apply picks the DPI from the real screen (dwm-display-profile dpi)
+and leaves the cursor size alone. The result goes to
+~/.config/dwm-titus/display-scale.Xresources and is merged with xrdb.
 EOF
 }
 
@@ -43,6 +52,55 @@ profile_path() {
 		printf '%s/%s\n' "$profile_dir" "$name"
 	else
 		printf '%s/%s.conf\n' "$profile_dir" "$name"
+	fi
+}
+
+# DPI from the first connected, enabled output that reports a physical size:
+# real DPI below 130 -> 96, below 200 -> 120 (laptop panels such as the T480),
+# else 192. No size reported -> 96.
+auto_dpi() {
+	need_xrandr
+	LC_ALL=C xrandr --query | awk '
+		/ connected/ && match($0, /[0-9]+x[0-9]+\+[0-9]+\+[0-9]+/) {
+			geometry = substr($0, RSTART, RLENGTH)
+			split(geometry, parts, /[x+]/)
+			if (match($0, /[0-9]+mm x [0-9]+mm/)) {
+				split(substr($0, RSTART, RLENGTH), size, "mm")
+				if (size[1] + 0 > 0) {
+					dpi = parts[1] * 25.4 / size[1]
+					print (dpi < 130 ? 96 : (dpi < 200 ? 120 : 192))
+					found = 1
+					exit
+				}
+			}
+		}
+		END { if (!found) print 96 }'
+}
+
+write_scale() {
+	local name=$1 dpi cursor='' key value sidecar scale_file
+	sidecar=$(profile_path "$name")
+	sidecar=${sidecar%.conf}.scale
+	dpi=$(auto_dpi)
+	if [[ -r $sidecar ]]; then
+		while IFS='=' read -r key value || [[ -n $key ]]; do
+			key=${key//[[:space:]]/}
+			value=${value//[[:space:]]/}
+			[[ $value =~ ^[0-9]{2,3}$ ]] || continue
+			case $key in
+			dpi) dpi=$value ;;
+			cursor-size) cursor=$value ;;
+			esac
+		done <"$sidecar"
+	fi
+	scale_file="${XDG_CONFIG_HOME:-$HOME/.config}/dwm-titus/display-scale.Xresources"
+	mkdir -p "${scale_file%/*}"
+	{
+		printf 'Xft.dpi: %s\n' "$dpi"
+		[[ -z $cursor ]] || printf 'Xcursor.size: %s\n' "$cursor"
+	} >"$scale_file"
+	if [[ -n ${DISPLAY:-} ]] && command -v xrdb >/dev/null 2>&1; then
+		xrdb -merge "$scale_file"
 	fi
 }
 
@@ -90,6 +148,7 @@ apply_profile() {
 	fi
 
 	xrandr "${args[@]}"
+	write_scale "$name"
 }
 
 print_current() {
@@ -128,6 +187,16 @@ main() {
 		;;
 	template)
 		print_template
+		;;
+	dpi)
+		auto_dpi
+		;;
+	scale)
+		[[ $# -eq 2 ]] || {
+			usage >&2
+			return 2
+		}
+		write_scale "$2"
 		;;
 	-h | --help | help)
 		usage
