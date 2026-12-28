@@ -1384,6 +1384,8 @@ configurenotify(XEvent *e)
 			XRaiseWindow(dpy, ev->window);
 			updateclientlist();
 		}
+		if (m && !m->showbar && m->barwin == ev->window && wa.y != m->by)
+			XMoveWindow(dpy, ev->window, wa.x, m->by);
 	}
 }
 
@@ -2327,7 +2329,8 @@ managealtbar(Window win, XWindowAttributes *wa)
 	if (changed)
 		arrange(m);
 	XSelectInput(dpy, win, EnterWindowMask|FocusChangeMask|PropertyChangeMask|StructureNotifyMask|ExposureMask);
-	XMoveResizeWindow(dpy, win, wa->x, wa->y, wa->width, wa->height);
+	/* Hidden bar (fullscreen/togglebar) stays parked off-screen after a panel restart. */
+	XMoveResizeWindow(dpy, win, wa->x, m->showbar ? wa->y : m->by, wa->width, wa->height);
 	XRaiseWindow(dpy, win);
 	XMapWindow(dpy, win);
 	updateclientlist();
