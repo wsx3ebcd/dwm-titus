@@ -81,12 +81,12 @@ fi
 
 if [ "${DWM_LOCK_NO_LOGINCTL:-0}" != 1 ] &&
 	command -v loginctl >/dev/null 2>&1; then
-	if [ -n "${XDG_SESSION_ID:-}" ]; then
-		if try_lock loginctl lock-session "$XDG_SESSION_ID"; then
-			exit 0
-		fi
-	elif try_lock loginctl lock-session; then
-		exit 0
+	# lock-session returns 0 even when no handler listens, so trust it only
+	# when the session reports LockedHint=yes afterwards.
+	if try_lock loginctl lock-session ${XDG_SESSION_ID:+"$XDG_SESSION_ID"}; then
+		! command -v sleep >/dev/null 2>&1 || sleep 1
+		hint=$(loginctl show-session ${XDG_SESSION_ID:+"$XDG_SESSION_ID"} -p LockedHint --value 2>/dev/null || true)
+		[ "$hint" = yes ] && exit 0
 	fi
 fi
 
@@ -117,6 +117,8 @@ for locker in i3lock slock xlock; do
 	fi
 done
 
+command -v notify-send >/dev/null 2>&1 &&
+	notify-send -u critical 'Screen lock unavailable' 'Install light-locker (sudo dnf install light-locker)' || true
 printf '%s\n' \
 	'dwm-lock: no usable screen locker found.' \
 	'Install light-locker or another supported locker.' >&2

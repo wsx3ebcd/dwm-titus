@@ -74,7 +74,10 @@ grep -Fq 'return helperCommand("dwm-lock", undefined, [], true)' \
 
 cat >"$work/bin/loginctl" <<'SCRIPT'
 #!/bin/sh
-printf '%s\n' "$*" >"${DWM_LOCK_TEST_DIR:?}/loginctl"
+case $1 in
+show-session) echo yes ;;
+*) printf '%s\n' "$*" >"${DWM_LOCK_TEST_DIR:?}/loginctl" ;;
+esac
 SCRIPT
 chmod +x "$work/bin/loginctl"
 
@@ -94,7 +97,10 @@ rm -f "$work/bin/light-locker" "$work/bin/light-locker-command" \
 
 cat >"$work/bin/loginctl" <<'SCRIPT'
 #!/bin/sh
-printf '%s\n' "$*" >"${DWM_LOCK_TEST_DIR:?}/loginctl"
+case $1 in
+show-session) echo yes ;;
+*) printf '%s\n' "$*" >"${DWM_LOCK_TEST_DIR:?}/loginctl" ;;
+esac
 SCRIPT
 chmod +x "$work/bin/loginctl"
 

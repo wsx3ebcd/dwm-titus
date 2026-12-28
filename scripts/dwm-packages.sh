@@ -89,7 +89,7 @@ dwm_packages() {
 	fedora:source-update)
 		# Dependencies introduced after the initial installation that the supported
 		# source-checkout synchronization path must reconcile for existing systems.
-		printf '%s\n' xsettingsd xkbset bubblewrap libseccomp
+		printf '%s\n' xsettingsd xkbset bubblewrap libseccomp light-locker
 		dwm_packages "$family" wifi
 		dwm_packages "$family" keyring
 		;;
