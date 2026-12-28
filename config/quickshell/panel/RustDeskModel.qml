@@ -10,23 +10,25 @@ QtObject {
     property string connectedSince: ""
     property string rustdeskId: ""
 
-    // Long-running watcher: waits for cm process, then checks window title on change
+    // Event-driven watcher: monitors _NET_CLIENT_LIST for window changes (no polling/timers)
     readonly property var connectionWatcher: Process {
         running: true
         command: ["sh", "-c", `
             rustdesk --get-id 2>/dev/null || echo 'Loading...'
-            while true; do
+            
+            # Watch _NET_CLIENT_LIST for any window map/unmap, then check RustDesk windows
+            xprop -root -spy _NET_CLIENT_LIST 2>/dev/null | while read -r line; do
+                # On any client list change, check cm process and windows
                 if pgrep -f 'rustdesk --cm' >/dev/null 2>&1; then
-                    # cm running: check window title, wait for change
-                    xdotool search --class rustdesk 2>/dev/null | while read wid; do
-                        xprop -id $wid -spy WM_NAME 2>/dev/null | while read line; do
-                            echo "$line" | grep -o '".*"' | tr -d '"'
-                        done
-                    done
+                    # cm running: get cm window title
+                    title=$(xdotool search --class rustdesk getwindowname %@ 2>/dev/null | grep ' - RustDesk$' | head -1)
+                    if [ -n "$title" ]; then
+                        echo "$title"
+                    else
+                        echo 'disconnected'
+                    fi
                 else
-                    # cm not running
                     echo 'disconnected'
-                    sleep 2
                 fi
             done
         `]

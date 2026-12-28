@@ -7,7 +7,7 @@ RowLayout {
     id: root
 
     readonly property var visibleItems: SystemTray.items.values.filter(function(item) {
-        return item.id !== "blueman" && item.id !== "blueman-applet";
+        return item.id !== "blueman" && item.id !== "blueman-applet" && item.id !== "rustdesk";
     })
     visible: visibleItems.length > 0
     spacing: Theme.compactSpacing
