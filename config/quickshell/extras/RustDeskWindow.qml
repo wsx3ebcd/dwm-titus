@@ -2,6 +2,8 @@ import QtQuick
 import QtQuick.Layouts
 import qs.core
 
+// RustDesk panel: ID, connection state, who and since when, Copy ID, Disconnect.
+// All state comes from RustDeskModel (event-driven); nothing runs here.
 ClickAwayPopup {
     id: root
 
@@ -14,201 +16,109 @@ ClickAwayPopup {
 
     visible: open && panelWindow !== null && panelWindow.screen !== null
     targetWindow: panelWindow
-    popupWidth: panelWindow ? Math.min(280, panelWindow.width) : 280
-    popupHeight: contentLayout.implicitHeight + 32
-    popupX: panelWindow ? Math.max(0, panelWindow.width - popupWidth - Theme.popupGapPx) : 0
-    popupY: Theme.panelHeight + Theme.popupGapPx
+    popupWidth: panelWindow ? Math.min(Theme.scaledSize(400), panelWindow.width) : 400
+    popupHeight: card.wantedHeight
+    popupX: panelWindow ? Math.max(0, panelWindow.width - popupWidth) : 0
+    popupY: Theme.panelHeight
     onDismissed: root.close()
 
-    Rectangle {
+    ExtraCard {
+        id: card
+
         anchors.fill: parent
-        color: Theme.bgStrong
-        radius: 8
-        border.width: 1
-        border.color: Theme.popupBorder
+        onEscapePressed: root.close()
 
-        ColumnLayout {
-            id: contentLayout
-            anchors {
-                fill: parent
-                margins: 16
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: Theme.rowSpacing
+
+            RustDeskLogo {
+                size: Theme.scaledSize(28)
+                color: root.model.connected ? Theme.accent : Theme.textStrong
             }
-            spacing: 12
 
-            // Header
-            RowLayout {
+            ColumnLayout {
                 Layout.fillWidth: true
-                spacing: 12
-
-                Image {
-                    source: "../assets/rustdesk-logo.svg"
-                    sourceSize.width: 24
-                    sourceSize.height: 24
-                    Layout.preferredWidth: 24
-                    Layout.preferredHeight: 24
-                }
+                spacing: Theme.compactSpacing
 
                 Text {
                     text: "RustDesk"
-                    font.pixelSize: 16
-                    font.weight: Font.Medium
                     color: Theme.textStrong
-                    Layout.fillWidth: true
+                    font.family: Theme.fontFamily
+                    font.pixelSize: Theme.titleFontSize
+                    font.bold: true
                 }
 
                 Text {
-                    text: root.model.connected ? "Connected" : "Idle"
-                    font.pixelSize: 12
-                    color: root.model.connected ? Theme.accent : Theme.text
+                    text: root.model.connected ? "CONNECTED" : "IDLE"
+                    color: root.model.connected ? Theme.accent : Theme.menuMutedText
+                    font.family: Theme.fontFamily
+                    font.pixelSize: Theme.fontCaptionSize
+                    font.bold: true
+                    font.letterSpacing: Theme.panelMetaLetterSpacing
                 }
             }
+        }
 
-            // ID section
-            Rectangle {
-                Layout.fillWidth: true
-                height: 1
-                color: Theme.border
+        ColumnLayout {
+            Layout.fillWidth: true
+            spacing: Theme.compactSpacing
+
+            Text {
+                text: "ID"
+                color: Theme.menuMutedText
+                font.family: Theme.fontFamily
+                font.pixelSize: Theme.fontCaptionSize
+                font.bold: true
+                font.letterSpacing: Theme.panelMetaLetterSpacing
             }
 
-            ColumnLayout {
-                Layout.fillWidth: true
-                spacing: 6
+            Text {
+                text: root.model.rustdeskId.length > 0 ? root.model.rustdeskId : "..."
+                color: Theme.textStrong
+                font.family: Theme.fontFamily
+                font.pixelSize: Theme.fontBodySize
+            }
+        }
 
-                Text {
-                    text: "Your ID"
-                    font.pixelSize: 11
-                    color: Theme.textWeak
-                }
+        ColumnLayout {
+            Layout.fillWidth: true
+            visible: root.model.connected
+            spacing: Theme.compactSpacing
 
-                RowLayout {
-                    Layout.fillWidth: true
-                    spacing: 8
-
-                    Text {
-                        text: root.model.rustdeskId !== "" ? root.model.rustdeskId : "Loading..."
-                        font.pixelSize: 14
-                        font.family: "monospace"
-                        color: Theme.textStrong
-                        Layout.fillWidth: true
-                    }
-
-                    Rectangle {
-                        width: 60
-                        height: 24
-                        radius: 4
-                        color: copyIdMa.pressed ? Theme.bgWeak : (copyIdMa.containsMouse ? Theme.bg : "transparent")
-                        border.width: 1
-                        border.color: Theme.border
-
-                        Text {
-                            anchors.centerIn: parent
-                            text: "Copy"
-                            font.pixelSize: 11
-                            color: Theme.textStrong
-                        }
-
-                        MouseArea {
-                            id: copyIdMa
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            onClicked: root.model.copyId()
-                        }
-                    }
-                }
+            Text {
+                text: "CONNECTED USER"
+                color: Theme.menuMutedText
+                font.family: Theme.fontFamily
+                font.pixelSize: Theme.fontCaptionSize
+                font.bold: true
+                font.letterSpacing: Theme.panelMetaLetterSpacing
             }
 
-            // Connection info (only when connected)
-            ColumnLayout {
+            Text {
                 Layout.fillWidth: true
-                spacing: 6
-                visible: root.model.connected
+                text: root.model.remoteUser + (root.model.connectedSince.length > 0
+                    ? "  since " + root.model.connectedSince : "")
+                color: Theme.textStrong
+                font.family: Theme.fontFamily
+                font.pixelSize: Theme.fontBodySize
+                elide: Text.ElideRight
+            }
+        }
 
-                Rectangle {
-                    Layout.fillWidth: true
-                    height: 1
-                    color: Theme.border
-                }
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: Theme.rowSpacing
 
-                Text {
-                    text: "Remote User"
-                    font.pixelSize: 11
-                    color: Theme.textWeak
-                }
-
-                Text {
-                    text: root.model.remoteUser
-                    font.pixelSize: 14
-                    color: Theme.textStrong
-                }
-
-                Text {
-                    text: "Connected since " + root.model.connectedSince
-                    font.pixelSize: 11
-                    color: Theme.textWeak
-                }
+            ChoiceButton {
+                label: "Copy ID"
+                onClicked: root.model.copyId()
             }
 
-            // Actions
-            Rectangle {
-                Layout.fillWidth: true
-                height: 1
-                color: Theme.border
-            }
-
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: 8
-
-                Rectangle {
-                    Layout.fillWidth: true
-                    height: 32
-                    radius: 4
-                    color: disconnectMa.pressed ? Theme.bgWeak : (disconnectMa.containsMouse ? Theme.bg : "transparent")
-                    border.width: 1
-                    border.color: root.model.connected ? "#BF616A" : Theme.border
-                    visible: root.model.connected
-
-                    Text {
-                        anchors.centerIn: parent
-                        text: "Disconnect"
-                        font.pixelSize: 12
-                        color: "#BF616A"
-                    }
-
-                    MouseArea {
-                        id: disconnectMa
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        enabled: root.model.connected
-                        onClicked: root.model.disconnect()
-                    }
-                }
-
-                Rectangle {
-                    Layout.fillWidth: true
-                    height: 32
-                    radius: 4
-                    color: openMa.pressed ? Theme.accent : (openMa.containsMouse ? Theme.bg : "transparent")
-                    border.width: 1
-                    border.color: openMa.containsMouse ? Theme.accent : Theme.border
-
-                    Text {
-                        anchors.centerIn: parent
-                        text: "Open RustDesk"
-                        font.pixelSize: 12
-                        color: openMa.containsMouse ? Theme.accent : Theme.textStrong
-                    }
-
-                    MouseArea {
-                        id: openMa
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        onClicked: {
-                            root.model.openRustDesk();
-                            root.visible = false;
-                        }
-                    }
-                }
+            ChoiceButton {
+                label: "Disconnect"
+                enabled: root.model.connected
+                onClicked: root.model.disconnect()
             }
         }
     }

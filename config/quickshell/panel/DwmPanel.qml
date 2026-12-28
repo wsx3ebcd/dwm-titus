@@ -510,27 +510,11 @@ PanelWindow {
                         active: root.rustdeskOpen || root.rustdeskModel.connected
                         hovered: rustdeskMouse.containsMouse
 
-                        Image {
+                        RustDeskLogo {
                             id: rustdeskIcon
                             anchors.centerIn: parent
-                            source: "../assets/rustdesk-logo.svg"
-                            sourceSize.width: Theme.scaledFontSize(14 * 1.1, 8)
-                            sourceSize.height: Theme.scaledFontSize(14 * 1.1, 8)
-                            width: sourceSize.width
-                            height: sourceSize.height
-                            // Simple color via opacity - theme-aware SVG with currentColor
-                            opacity: root.rustdeskModel.connected ? 1.0 : 0.85
-                        }
-
-                        // Color indicator rect behind icon when connected
-                        Rectangle {
-                            anchors.centerIn: rustdeskIcon
-                            width: rustdeskIcon.width * 1.3
-                            height: rustdeskIcon.height * 1.3
-                            radius: width / 2
-                            color: Theme.accent
-                            opacity: root.rustdeskModel.connected ? 0.2 : 0
-                            z: -1
+                            size: Theme.scaledFontSize(14 * 1.2, 8)
+                            color: root.rustdeskModel.connected ? Theme.accent : Theme.textStrong
                         }
 
                         MouseArea {

@@ -83,6 +83,9 @@ Scope {
                 root.runningApps = value.length > 0 ? value.split("|").map(function(app) {
                     const separator = app.indexOf(":");
                     return { "windowId": app.slice(0, separator), "appClass": app.slice(separator + 1) };
+                }).filter(function(app) {
+                    // RustDesk has its own pill; its cm and main windows stay out of the running-apps strip.
+                    return app.appClass.toLowerCase() !== "rustdesk";
                 }) : [];
             } else if (key === "title") {
                 root.activeWindowTitle = value.length > 0 ? value : "Desktop";
