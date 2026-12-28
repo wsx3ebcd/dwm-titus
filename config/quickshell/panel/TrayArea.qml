@@ -46,15 +46,21 @@ RowLayout {
     }
 
     function commit(id, gap) {
-        const ids = root.visibleItems.map(i => i.id);
-        const from = ids.indexOf(id);
+        const shown = root.visibleItems.map(i => i.id);
+        const from = shown.indexOf(id);
         if (from < 0) return;
-        ids.splice(from, 1);
-        ids.splice(gap > from ? gap - 1 : gap, 0, id);
-        if (ids.join("\n") !== root.visibleItems.map(i => i.id).join("\n")) {
-            root.order = ids;
-            orderFile.setText(JSON.stringify({ "version": 1, "order": ids }) + "\n");
-        }
+        const target = shown.slice();
+        target.splice(from, 1);
+        target.splice(gap > from ? gap - 1 : gap, 0, id);
+        if (target.join("\n") === shown.join("\n")) return;
+        // Keep saved ranks of hidden items: only the visible slots of the old order are refilled.
+        const known = root.order.slice();
+        shown.forEach(i => { if (known.indexOf(i) < 0) known.push(i); });
+        const slots = [];
+        known.forEach((i, k) => { if (shown.indexOf(i) >= 0) slots.push(k); });
+        slots.forEach((k, n) => { known[k] = target[n]; });
+        root.order = known;
+        orderFile.setText(JSON.stringify({ "version": 1, "order": known }) + "\n");
     }
 
     FileView {
