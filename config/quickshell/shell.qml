@@ -66,6 +66,7 @@ ShellRoot {
         if (popupId !== "system") systemWindow.close();
         if (popupId !== "display") displayWindow.close();
         if (popupId !== "vpn") vpnWindow.close();
+        if (popupId !== "rustdesk") rustdeskWindow.close();
         root.selectedPanelWindow = panel;
     }
 
@@ -91,6 +92,9 @@ ShellRoot {
         } else if (popupId === "vpn") {
             if (!samePanel) vpnWindow.close();
             vpnWindow.toggle();
+        } else if (popupId === "rustdesk") {
+            if (!samePanel) rustdeskWindow.close();
+            rustdeskWindow.toggle();
         }
         else if (popupId === "updatecenter") {
             root.updateCenterAnchorX = panel.updateCenterAnchorX();
@@ -104,6 +108,7 @@ ShellRoot {
         systemWindow.close();
         displayWindow.close();
         vpnWindow.close();
+        rustdeskWindow.close();
         calendarModel.close();
         weatherModel.close();
         networkModel.close();
@@ -324,6 +329,10 @@ ShellRoot {
     BluetoothModel {
         id: bluetoothModel
         onVisibleChanged: if (visible) { root.closePanelWidgets(); updateCenterModel.close(); clipboardModel.close(); }
+    }
+
+    RustDeskModel {
+        id: rustdeskModel
     }
 
     ControlCenterModel {
@@ -1399,6 +1408,7 @@ ShellRoot {
             panelSettingsModel: panelSettingsModel
             powerModel: powerModel
             powerMenuModel: powerMenuModel
+            rustdeskModel: rustdeskModel
             updateCenterModel: updateCenterModel
             vpnAvailable: vpnWindow.available
             vpnActive: vpnWindow.active
@@ -1406,6 +1416,7 @@ ShellRoot {
             systemOpen: systemWindow.open
             displayOpen: displayWindow.open
             vpnOpen: vpnWindow.open
+            rustdeskOpen: rustdeskWindow.open
             primaryPanel: modelData === Quickshell.screens[0]
             themeReady: appearanceModel.snapshotParsed
             onPopupRequested: (panel, popupId) => root.requestPanelPopup(panel, popupId)
@@ -1420,6 +1431,7 @@ ShellRoot {
     SystemWindow { id: systemWindow; panelWindow: root.activePanelWindow }
     DisplayWindow { id: displayWindow; panelWindow: root.activePanelWindow }
     VpnWindow { id: vpnWindow; panelWindow: root.activePanelWindow; networkModel: networkModel }
+    RustDeskWindow { id: rustdeskWindow; model: rustdeskModel; panelWindow: root.activePanelWindow }
 
     NetworkWindow {
         networkModel: networkModel
