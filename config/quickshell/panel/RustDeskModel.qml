@@ -36,7 +36,7 @@ QtObject {
             'xprop -root -spy _NET_CLIENT_LIST 2>/dev/null | while read -r _; do',
             '  title=$(xdotool search --class rustdesk getwindowname %@ 2>/dev/null | grep " - RustDesk$" | head -n1)',
             '  if [ -n "$title" ]; then',
-            '    pid=$(pgrep -o -f "rustdesk --cm")',
+            '    pid=$(pgrep -o -f "^([^ ]*/)?rustdesk --cm\\$")',
             '    since=$([ -n "$pid" ] && ps -o lstart= -p "$pid" | awk \'{print $4}\')',
             '    printf "conn\\t%s\\t%s\\n" "${title% - RustDesk}" "$since"',
             '  else',
@@ -50,7 +50,7 @@ QtObject {
     }
 
     function disconnect() {
-        Quickshell.execDetached(["pkill", "-f", "rustdesk --cm"]);
+        Quickshell.execDetached(["pkill", "-f", "^([^ ]*/)?rustdesk --cm$"]);
     }
 
     function copyId() {
