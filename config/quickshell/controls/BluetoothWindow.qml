@@ -10,20 +10,118 @@ ClickAwayPopup {
     required property var bluetoothModel
     required property var panelWindow
 
-    readonly property int cardWidth: Theme.scaledSize(360)
-    readonly property int cardHeight: Theme.scaledSize(420)
+    readonly property int cardWidth: Theme.scaledSize(400)
+    readonly property int maxCardHeight: panelWindow && panelWindow.screen
+        ? panelWindow.screen.height - Theme.panelHeight - Theme.scaledSize(24) : Theme.scaledSize(640)
+
+    // Nerd Font glyphs from code points so the file stays ASCII.
+    readonly property string iconBluetooth: String.fromCodePoint(0xF00AF)
+    readonly property string iconBluetoothOff: String.fromCodePoint(0xF00B2)
+    readonly property string iconScan: String.fromCodePoint(0xF0450)
+    readonly property string iconHeadset: String.fromCodePoint(0xF02CB)
+    readonly property string iconMouse: String.fromCodePoint(0xF037D)
+    readonly property string iconKeyboard: String.fromCodePoint(0xF030C)
+    readonly property string iconPhone: String.fromCodePoint(0xF011C)
+    readonly property string iconGamepad: String.fromCodePoint(0xF0297)
+    readonly property string iconSpeaker: String.fromCodePoint(0xF04C3)
+    readonly property string iconGeneric: String.fromCodePoint(0xF00AF)
+
+    readonly property var model_: bluetoothModel
+    readonly property string stateLabel: !model_.available ? "UNAVAILABLE"
+        : !model_.powered ? "OFF" : model_.scanning ? "SCANNING" : "ON"
+    readonly property var connectedDevices: model_.devices.filter(d => d.connected)
+    readonly property var pairedDevices: model_.devices.filter(d => d.paired && !d.connected)
+    readonly property var availableDevices: model_.devices.filter(d => !d.paired)
+    property bool availableOpen: true
+
+    function iconFor(kind) {
+        if (kind.indexOf("headset") >= 0 || kind.indexOf("headphone") >= 0) return iconHeadset;
+        if (kind.indexOf("mouse") >= 0) return iconMouse;
+        if (kind.indexOf("keyboard") >= 0) return iconKeyboard;
+        if (kind.indexOf("phone") >= 0) return iconPhone;
+        if (kind.indexOf("gaming") >= 0) return iconGamepad;
+        if (kind.indexOf("audio") >= 0 || kind.indexOf("speaker") >= 0) return iconSpeaker;
+        return iconGeneric;
+    }
 
     visible: panelWindow !== null && panelWindow.screen !== null && bluetoothModel.visible
     targetWindow: panelWindow
     popupWidth: panelWindow ? Math.min(cardWidth, panelWindow.width) : cardWidth
-    popupHeight: cardHeight
-    popupX: panelWindow
-        ? Math.max(0, panelWindow.width - popupWidth)
-        : 0
+    popupHeight: Math.min(maxCardHeight, content.implicitHeight + Theme.popupPadding * 2)
+    popupX: panelWindow ? Math.max(0, panelWindow.width - popupWidth) : 0
     popupY: Theme.panelHeight
     onDismissed: bluetoothModel.close()
 
     onVisibleChanged: if (!visible) root.bluetoothModel.close()
+
+    component DeviceRow: Rectangle {
+        id: row
+
+        required property var device
+        property string hint: ""
+        signal activated
+
+        Layout.fillWidth: true
+        implicitHeight: Theme.scaledSize(48)
+        radius: Theme.controlRadius
+        color: rowMouse.containsMouse ? Theme.controlHoverFill : Theme.transparent
+        opacity: root.model_.busy ? 0.6 : 1
+
+        RowLayout {
+            anchors.fill: parent
+            anchors.leftMargin: Theme.rowSpacing
+            anchors.rightMargin: Theme.rowSpacing
+            spacing: Theme.rowSpacing
+
+            Text {
+                text: root.iconFor(row.device.icon)
+                color: row.device.connected ? Theme.accent : Theme.textStrong
+                font.family: Theme.iconFontFamily
+                font.pixelSize: Theme.scaledSize(18)
+            }
+
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: Theme.compactSpacing
+
+                Text {
+                    Layout.fillWidth: true
+                    text: row.device.name.length > 0 ? row.device.name : row.device.address
+                    color: Theme.textStrong
+                    font.family: Theme.fontFamily
+                    font.pixelSize: Theme.panelFontSize
+                    elide: Text.ElideRight
+                }
+
+                Text {
+                    Layout.fillWidth: true
+                    text: row.device.connecting ? "Connecting..." : row.hint
+                    color: Theme.menuMutedText
+                    font.family: Theme.fontFamily
+                    font.pixelSize: Theme.smallFontSize
+                    elide: Text.ElideRight
+                }
+            }
+
+            Text {
+                visible: row.device.battery >= 0
+                text: row.device.battery + "%"
+                color: row.device.battery <= 15 ? Theme.warning : Theme.menuMutedText
+                font.family: Theme.fontFamily
+                font.pixelSize: Theme.smallFontSize
+            }
+        }
+
+        MouseArea {
+            id: rowMouse
+
+            anchors.fill: parent
+            hoverEnabled: true
+            enabled: root.model_.actionsAvailable && !root.model_.busy
+            cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+            onClicked: row.activated()
+        }
+    }
 
     ShellSurface {
         anchors.fill: parent
@@ -36,109 +134,155 @@ ClickAwayPopup {
             }
         }
 
-        ColumnLayout {
+        Flickable {
             anchors.fill: parent
-            spacing: Theme.popupSpacing
+            contentHeight: content.implicitHeight
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
 
-            PanelHero {
-                Layout.fillWidth: true
-                iconText: "󰂯"
-                iconColor: root.bluetoothModel.powered ? Theme.popupText : Theme.menuMutedText
-                title: "Bluetooth"
-                subtitle: root.bluetoothModel.statusText
+            ColumnLayout {
+                id: content
 
-                ShellButton {
-                    label: "Scan"
-                    enabled: root.bluetoothModel.powered && root.bluetoothModel.actionsAvailable
-                        && !root.bluetoothModel.busy
-                    onActivated: root.bluetoothModel.refresh(true)
-                }
+                width: parent.width
+                spacing: Theme.popupSpacing
 
-                PanelToggleSwitch {
-                    checked: root.bluetoothModel.powered
-                    busy: root.bluetoothModel.busy
-                    enabled: root.bluetoothModel.available && root.bluetoothModel.actionsAvailable
-                    accessibleName: "Bluetooth power"
-                    accessibleDescription: "Turn the Bluetooth adapter on or off"
-                    onToggled: root.bluetoothModel.action("bluetooth-power", [checked ? "off" : "on"])
-                }
-            }
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: Theme.sectionSpacing
 
-            UiText {
-                Layout.fillWidth: true
-                visible: root.bluetoothModel.message.length > 0
-                text: root.bluetoothModel.message
-                color: Theme.menuMutedText
-                elide: Text.ElideRight
-            }
+                    Text {
+                        text: root.model_.powered ? root.iconBluetooth : root.iconBluetoothOff
+                        color: root.model_.powered ? Theme.accent : Theme.menuMutedText
+                        font.family: Theme.iconFontFamily
+                        font.pixelSize: Theme.panelHeroIconSize
+                    }
 
-            PanelSeparator {}
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        spacing: Theme.compactSpacing
 
-            SectionLabel { label: "Devices" }
-
-            ListView {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                clip: true
-                spacing: Theme.listSpacing
-                model: root.bluetoothModel.devices
-
-                delegate: Rectangle {
-                    id: deviceRow
-
-                    required property var modelData
-                    width: ListView.view.width
-                    height: Theme.scaledSize(58)
-                    radius: Theme.smallRadius
-                    color: deviceMouse.containsMouse ? Theme.controlHoverFill : Theme.controlNormalFill
-                    border.color: deviceMouse.containsMouse ? Theme.controlHoverBorder : Theme.controlNormalBorder
-                    border.width: Theme.controlBorderWidth
-
-                    RowLayout {
-                        anchors.fill: parent
-                        anchors.margins: 10
-                        ColumnLayout {
+                        Text {
                             Layout.fillWidth: true
-
-                            UiText {
-                                Layout.fillWidth: true
-                                text: deviceRow.modelData.name.length > 0 ? deviceRow.modelData.name : deviceRow.modelData.address
-                                color: Theme.readableText(Theme.textStrong, String(deviceRow.color))
-                                font.bold: true
-                                elide: Text.ElideRight
-                            }
-
-                            UiText {
-                                Layout.fillWidth: true
-                                text: deviceRow.modelData.connected ? "Connected"
-                                    : deviceRow.modelData.paired ? "Paired" : deviceRow.modelData.address
-                                color: Theme.readableText(Theme.menuMutedText, String(deviceRow.color))
-                                font.pixelSize: Theme.fontCaptionSize
-                                elide: Text.ElideRight
-                            }
+                            text: root.model_.adapterName
+                            color: Theme.textStrong
+                            font.family: Theme.fontFamily
+                            font.pixelSize: Theme.fontTitleSize
+                            font.bold: true
+                            elide: Text.ElideRight
                         }
-                        ShellButton {
-                            label: deviceRow.modelData.connected ? "Disconnect" : (deviceRow.modelData.paired ? "Connect" : "Pair")
-                            enabled: root.bluetoothModel.actionsAvailable && !root.bluetoothModel.busy
-                            onActivated: root.bluetoothModel.action(deviceRow.modelData.connected ? "bluetooth-disconnect" : (deviceRow.modelData.paired ? "bluetooth-connect" : "bluetooth-pair"), [deviceRow.modelData.address])
+
+                        Text {
+                            Layout.fillWidth: true
+                            text: root.stateLabel
+                            color: Theme.menuMutedText
+                            font.family: Theme.fontFamily
+                            font.pixelSize: Theme.fontCaptionSize
+                            font.bold: true
+                            font.letterSpacing: Theme.panelMetaLetterSpacing
                         }
                     }
+
+                    IconButton {
+                        visible: root.model_.powered
+                        icon: root.iconScan
+                        accessibleDescription: root.model_.scanning ? "Stop scanning" : "Scan for devices"
+                        onClicked: {
+                            root.availableOpen = true;
+                            root.model_.refresh(true);
+                        }
+                    }
+
+                    PanelToggleSwitch {
+                        checked: root.model_.powered
+                        busy: root.model_.busy
+                        enabled: root.model_.available && root.model_.actionsAvailable
+                        accessibleName: "Bluetooth power"
+                        accessibleDescription: "Turn the Bluetooth adapter on or off"
+                        onToggled: root.model_.action("bluetooth-power", [checked ? "off" : "on"])
+                    }
+                }
+
+                Text {
+                    Layout.fillWidth: true
+                    visible: root.model_.message.length > 0
+                    text: root.model_.message
+                    color: Theme.menuMutedText
+                    font.family: Theme.fontFamily
+                    font.pixelSize: Theme.smallFontSize
+                    elide: Text.ElideRight
+                }
+
+                PanelSeparator {}
+
+                SectionLabel { label: "Connected" }
+
+                Repeater {
+                    model: root.connectedDevices
+
+                    delegate: DeviceRow {
+                        required property var modelData
+                        device: modelData
+                        hint: "Click to disconnect"
+                        onActivated: root.model_.action("bluetooth-disconnect", [modelData.address])
+                    }
+                }
+
+                Text {
+                    Layout.fillWidth: true
+                    visible: root.connectedDevices.length === 0
+                    text: root.model_.powered ? "No connected devices" : "Bluetooth is off"
+                    color: Theme.textMuted
+                    font.family: Theme.fontFamily
+                    font.pixelSize: Theme.smallFontSize
+                }
+
+                PanelSeparator {}
+
+                SectionLabel { label: "Paired" }
+
+                Repeater {
+                    model: root.pairedDevices
+
+                    delegate: DeviceRow {
+                        required property var modelData
+                        device: modelData
+                        hint: "Click to connect"
+                        onActivated: root.model_.action("bluetooth-connect", [modelData.address])
+                    }
+                }
+
+                Text {
+                    Layout.fillWidth: true
+                    visible: root.pairedDevices.length === 0
+                    text: "No other paired devices"
+                    color: Theme.textMuted
+                    font.family: Theme.fontFamily
+                    font.pixelSize: Theme.smallFontSize
+                }
+
+                PanelSeparator { visible: root.model_.scanning }
+
+                SectionLabel {
+                    visible: root.model_.scanning
+                    label: (root.availableOpen ? "v " : "> ") + "Available (" + root.availableDevices.length + ")"
 
                     MouseArea {
-                        id: deviceMouse
                         anchors.fill: parent
-                        acceptedButtons: Qt.NoButton
-                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: root.availableOpen = !root.availableOpen
                     }
                 }
-            }
 
-            UiText {
-                Layout.fillWidth: true
-                visible: root.bluetoothModel.devices.length === 0
-                text: root.bluetoothModel.powered ? "No Bluetooth devices found" : "Turn Bluetooth on to scan"
-                color: Theme.menuMutedText
-                wrapMode: Text.WordWrap
+                Repeater {
+                    model: root.model_.scanning && root.availableOpen ? root.availableDevices : []
+
+                    delegate: DeviceRow {
+                        required property var modelData
+                        device: modelData
+                        hint: "Click to pair and connect"
+                        onActivated: root.model_.action("bluetooth-pair", [modelData.address])
+                    }
+                }
             }
         }
     }
