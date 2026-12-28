@@ -65,6 +65,20 @@ try_lock() {
 	"$@" >/dev/null 2>&1
 }
 
+# Wait up to 1 s (10 x 0.1 s) for the session to report LockedHint=yes; return at once when it does.
+# Without loginctl the hint cannot be read, so the caller's exit code is all there is.
+locked_soon() {
+	command -v loginctl >/dev/null 2>&1 || return 0
+	i=0
+	while [ "$i" -lt 10 ]; do
+		hint=$(loginctl show-session ${XDG_SESSION_ID:+"$XDG_SESSION_ID"} -p LockedHint --value 2>/dev/null || true)
+		[ "$hint" = yes ] && return 0
+		i=$((i + 1))
+		! command -v sleep >/dev/null 2>&1 || sleep 0.1
+	done
+	return 1
+}
+
 if command -v light-locker-command >/dev/null 2>&1; then
 	start_light_locker
 	if try_lock light-locker-command --lock; then
@@ -75,7 +89,8 @@ if command -v light-locker-command >/dev/null 2>&1; then
 fi
 
 if command -v xdg-screensaver >/dev/null 2>&1 &&
-	try_lock xdg-screensaver lock; then
+	try_lock xdg-screensaver lock &&
+	locked_soon; then
 	exit 0
 fi
 
@@ -84,9 +99,7 @@ if [ "${DWM_LOCK_NO_LOGINCTL:-0}" != 1 ] &&
 	# lock-session returns 0 even when no handler listens, so trust it only
 	# when the session reports LockedHint=yes afterwards.
 	if try_lock loginctl lock-session ${XDG_SESSION_ID:+"$XDG_SESSION_ID"}; then
-		! command -v sleep >/dev/null 2>&1 || sleep 1
-		hint=$(loginctl show-session ${XDG_SESSION_ID:+"$XDG_SESSION_ID"} -p LockedHint --value 2>/dev/null || true)
-		[ "$hint" = yes ] && exit 0
+		locked_soon && exit 0
 	fi
 fi
 
