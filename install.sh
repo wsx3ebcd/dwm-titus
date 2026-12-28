@@ -610,6 +610,13 @@ else
 	"$REPO_DIR/scripts/configure-build.sh" --non-interactive
 fi
 
+# Migration: older config.h copies carry enable_noborder = 1, which hides the themed border on a lone window.
+if grep -q 'enable_noborder = 1;' "$REPO_DIR/config.h" 2>/dev/null; then
+	cp -p "$REPO_DIR/config.h" "$REPO_DIR/config.h.bak-noborder"
+	sed -i 's/enable_noborder = 1;/enable_noborder = 0;/' "$REPO_DIR/config.h"
+	info "config.h: enable_noborder 1 -> 0 (backup: config.h.bak-noborder)"
+fi
+
 # ── Required build and runtime dependencies ──────────────
 info "Installing required build and runtime dependencies..."
 dwm_install_package_profile build

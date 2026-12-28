@@ -114,9 +114,6 @@ all: dwm dwm-clipboard-observer
 .c.o:
 	${CC} ${CPPFLAGS} ${CFLAGS} -c $<
 
-# Migration: older local config.h copies carry enable_noborder = 1, which hides the themed border on a lone window.
-$(shell grep -q 'enable_noborder = 1;' config.h 2>/dev/null && sed -i 's/enable_noborder = 1;/enable_noborder = 0;/' config.h)
-
 ${OBJ}: config.h config.mk Makefile
 drw.o: drw.h util.h
 dwm.o: drw.h util.h tomlparser.h
