@@ -504,7 +504,7 @@ PanelWindow {
 
                     PanelPill {
                         id: rustdeskPill
-                        visible: true
+                        visible: root.rustdeskModel.installed
                         Layout.preferredWidth: rustdeskIcon.implicitWidth + Theme.compactWidgetHorizontalPadding * 2
                         Layout.preferredHeight: Theme.compactWidgetSize
                         active: root.rustdeskOpen

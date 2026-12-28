@@ -13,6 +13,8 @@ QtObject {
     property string remoteUser: ""
     property string connectedSince: ""
     property string rustdeskId: ""
+    // Set once at start; the watcher and the pill stay off when RustDesk is not installed.
+    property bool installed: false
 
     function applyLine(line) {
         if (line.indexOf("id ") === 0) {
@@ -29,8 +31,14 @@ QtObject {
         }
     }
 
-    readonly property var watcher: Process {
+    readonly property var detector: Process {
         running: true
+        command: ["sh", "-c", "command -v rustdesk"]
+        onExited: exitCode => root.installed = exitCode === 0
+    }
+
+    readonly property var watcher: Process {
+        running: root.installed
         command: ["sh", "-c", [
             'echo "id $(rustdesk --get-id 2>/dev/null)"',
             'xprop -root -spy _NET_CLIENT_LIST 2>/dev/null | while read -r _; do',
