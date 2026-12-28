@@ -19,20 +19,22 @@ PanelWindow {
     }
 
     function batteryIcon(percent, status) {
+        // Battery glyphs from nf-md-battery family
+        // Show plug while charging, otherwise show battery level
         if (status.toLowerCase() === "charging") {
-            return "󰂄";
+            return "󰢜"; // nf-md-power-plug (0xF0A9C)
         }
 
-        if (percent >= 90) return "󰁹";
-        if (percent >= 80) return "󰂂";
-        if (percent >= 70) return "󰂁";
-        if (percent >= 60) return "󰂀";
-        if (percent >= 50) return "󰁿";
-        if (percent >= 40) return "󰁾";
-        if (percent >= 30) return "󰁽";
-        if (percent >= 20) return "󰁼";
-        if (percent >= 10) return "󰁻";
-        return "󰂎";
+        if (percent >= 90) return "󰁹"; // nf-md-battery (0xF0079)
+        if (percent >= 80) return "󰂂"; // nf-md-battery-80 (0xF0082)
+        if (percent >= 70) return "󰂁"; // nf-md-battery-70 (0xF0081)
+        if (percent >= 60) return "󰂀"; // nf-md-battery-60 (0xF0080)
+        if (percent >= 50) return "󰁿"; // nf-md-battery-50 (0xF007F)
+        if (percent >= 40) return "󰁾"; // nf-md-battery-40 (0xF007E)
+        if (percent >= 30) return "󰁽"; // nf-md-battery-30 (0xF007D)
+        if (percent >= 20) return "󰁼"; // nf-md-battery-20 (0xF007C)
+        if (percent >= 10) return "󰁻"; // nf-md-battery-10 (0xF007B)
+        return "󰂎"; // nf-md-battery-outline (0xF008E)
     }
 
     required property var state
@@ -381,9 +383,9 @@ PanelWindow {
                             // Plug icon when on AC + both idle
                             IconText {
                                 visible: root.showPlugIcon
-                                text: "󰚥"
+                                text: String.fromCodePoint(0xF0A9C)
                                 color: Theme.textStrong
-                                font.pixelSize: Theme.scaledFontSize(14 * 0.9, 8)
+                                font.pixelSize: Theme.scaledFontSize(14 * 1.1, 8)
                             }
 
                             // BAT0 icon + percent (hidden when plug icon shows)
@@ -436,7 +438,7 @@ PanelWindow {
                         IconText {
                             id: displayIcon
                             anchors.centerIn: parent
-                            text: String.fromCodePoint(0xF00E0)
+                            text: String.fromCodePoint(0xF0379)
                             color: Theme.textStrong
                             font.pixelSize: Theme.scaledFontSize(14 * 1.2, 8)
                         }
@@ -460,7 +462,7 @@ PanelWindow {
                         IconText {
                             id: systemIcon
                             anchors.centerIn: parent
-                            text: String.fromCodePoint(0xF061A)
+                            text: String.fromCodePoint(0xF029A)
                             color: Theme.textStrong
                             font.pixelSize: Theme.scaledFontSize(14 * 1.2, 8)
                         }
