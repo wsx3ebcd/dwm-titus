@@ -50,3 +50,10 @@ sudo make install-greeter-theme
 - **Bottom bar items** - `indicators` in `gtk-greeter.conf`
 
 The GTK greeter has no large centre clock; the time sits in the bottom bar.
+
+## Screen lock
+
+`light-locker` depends on `lightdm-gobject`, so `dnf remove lightdm ...` removes
+it too. After any LightDM remove, reinstall or greeter swap, install it again in
+the same transaction (`sudo dnf install -y lightdm lightdm-gtk light-locker`).
+Prefer `dnf reinstall` over remove plus install.

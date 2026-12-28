@@ -140,7 +140,7 @@ dwm_packages() {
 		dwm_packages "$family" qml-development
 		;;
 	fedora:lightdm)
-		printf '%s\n' lightdm lightdm-gtk
+		printf '%s\n' lightdm lightdm-gtk light-locker
 		;;
 	fedora:terminal)
 		printf '%s\n' alacritty kitty
