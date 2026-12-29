@@ -50,7 +50,7 @@ QtObject {
             // and print the peer name. Only windows owned by a --cm process count.
             'peer() {',
             '  local w p',
-            '  for w in $(timeout 8 xdotool search --sync --all --class rustdesk --name " - RustDesk$" 2>/dev/null); do',
+            '  for w in $(timeout 8 xdotool search --sync --name " - RustDesk$" 2>/dev/null); do',
             '    p=$(xdotool getwindowpid "$w" 2>/dev/null) || continue',
             '    tr "\\0" " " <"/proc/$p/cmdline" 2>/dev/null | grep -q -- "--cm" || continue',
             '    w=$(xdotool getwindowname "$w"); printf "peer\\t%s\\n" "${w% - RustDesk}"; return',
@@ -62,7 +62,7 @@ QtObject {
             '  printf "conn\\tremote\\t%s\\n" "$(ps -o lstart= -p "$pid" | awk \'{print $4}\')"',
             '  peer &',
             'fi',
-            'tail -n0 -F "$log" 2>/dev/null | grep --line-buffered -E "Connection (opened|closed)" |',
+            'tail --pid=$$ -n0 -F "$log" 2>/dev/null | grep --line-buffered -E "Connection (opened|closed)" |',
             'while read -r _ _ _ _ _ id _ act from; do',
             '  case "$act" in',
             '    opened)',
