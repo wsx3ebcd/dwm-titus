@@ -47,9 +47,14 @@ settle_close() {
 	fi
 }
 
-# After an opened line the cm window gets its title after mapping: wait for it, then recheck.
+# After an opened line the log comes before the cm process, and the cm window gets its title
+# after mapping. Wait for the cm process itself, then for a cm-owned window title, both
+# bounded (about 10 s in all, checks every 0.2 s, only after a connect). Any other RustDesk
+# window (viewer, main) is ignored: names() only counts windows owned by a cm pid.
 settle_open() {
-	timeout 8 xdotool search --sync --name ' - RustDesk$' >/dev/null 2>&1
+	local i
+	for i in $(seq 25); do pgrep -f "$pat" >/dev/null && break; sleep 0.2; done
+	for i in $(seq 25); do [ -n "$(names)" ] && break; pgrep -f "$pat" >/dev/null || break; sleep 0.2; done
 	recheck "$1"
 }
 
