@@ -3,10 +3,10 @@ import Quickshell
 import Quickshell.Io
 
 // RustDesk state for the bar pill and panel. One long-lived listener that only wakes on
-// "Connection opened/closed" lines in the RustDesk server log (tail -F), so nothing runs
-// between sessions. The cm window is hidden by a dwm rule (config/window-rules.toml), not
-// here. The peer name comes from the cm window title once RustDesk sets it; until then the
-// bar shows the peer address from the log line.
+// RustDesk server log lines (tail -F in rustdesk-watch.sh), so nothing runs between sessions.
+// The log is only a wake-up; connected or idle is decided from the --cm process.
+// The cm window is hidden by a dwm rule (config/window-rules.toml), not here. The peer name comes from the cm window titles (all of them) once RustDesk sets them;
+// until then the bar shows the peer address from the log line.
 QtObject {
     id: root
 
@@ -22,8 +22,11 @@ QtObject {
             root.rustdeskId = line.slice(3).trim();
         } else if (line.indexOf("conn\t") === 0) {
             const f = line.split("\t");
-            root.remoteUser = f[1] || "";
-            root.connectedSince = f[2] || "";
+            // A repeat while connected (second session, recheck) keeps the first time and name.
+            if (!root.connected) {
+                root.remoteUser = f[1] || "";
+                root.connectedSince = f[2] || "";
+            }
             root.connected = true;
         } else if (line.indexOf("peer\t") === 0) {
             root.remoteUser = line.slice(5);
@@ -42,40 +45,7 @@ QtObject {
 
     readonly property var watcher: Process {
         running: root.installed
-        command: ["bash", "-c", [
-            'log="$HOME/.local/share/logs/RustDesk/server/rustdesk_rCURRENT.log"',
-            'pat="^([^ ]*/)?rustdesk --cm(-no-ui)?\$"',
-            'echo "id $(rustdesk --get-id 2>/dev/null)"',
-            // The cm window gets its " - RustDesk" title after mapping; wait for it (no polling)
-            // and print the peer name. Only windows owned by a --cm process count.
-            'peer() {',
-            '  local w p',
-            '  for w in $(timeout 8 xdotool search --sync --name " - RustDesk$" 2>/dev/null); do',
-            '    p=$(xdotool getwindowpid "$w" 2>/dev/null) || continue',
-            '    tr "\\0" " " <"/proc/$p/cmdline" 2>/dev/null | grep -q -- "--cm" || continue',
-            '    w=$(xdotool getwindowname "$w"); printf "peer\\t%s\\n" "${w% - RustDesk}"; return',
-            '  done',
-            '}',
-            'ids=" "',
-            // Session already running when the bar starts (restart or hot reload).
-            'if pid=$(pgrep -o -f "$pat"); then',
-            '  printf "conn\\tremote\\t%s\\n" "$(ps -o lstart= -p "$pid" | awk \'{print $4}\')"',
-            '  peer &',
-            'fi',
-            'tail --pid=$$ -n0 -F "$log" 2>/dev/null | grep --line-buffered -E "Connection (opened|closed)" |',
-            'while read -r _ _ _ _ _ id _ act from; do',
-            '  case "$act" in',
-            '    opened)',
-            '      ids="$ids$id "',
-            '      from=${from#from }; from=${from%:*}',
-            '      printf "conn\\t%s\\t%s\\n" "${from:-remote}" "$(date +%H:%M:%S)"',
-            '      peer & ;;',
-            '    closed*)',
-            '      ids=${ids/ $id / }',
-            '      [ "$ids" = " " ] && echo idle ;;',
-            '  esac',
-            'done'
-        ].join("\n")]
+        command: ["bash", Qt.resolvedUrl("rustdesk-watch.sh").toString().replace("file://", "")]
         stdout: SplitParser {
             onRead: data => root.applyLine(data.trim())
         }
@@ -84,9 +54,18 @@ QtObject {
     // shortcut: RustDesk has no CLI or option to close one inbound session. Killing the cm
     // process drops the IPC link, so the server closes the session, but the peer sees an
     // error and may auto-reconnect. Upgrade only if RustDesk adds a close command.
+    // The pill goes idle only when no --cm process is left (waits by pid, no polling).
+    readonly property var killer: Process {
+        command: ["sh", "-c", [
+            'pids=$(pgrep -f "$1"); pkill -f "$1"',
+            'for p in $pids; do timeout 3 tail --pid=$p -f /dev/null 2>/dev/null; done',
+            '! pgrep -f "$1" >/dev/null'
+        ].join("\n"), "sh", "^([^ ]*/)?rustdesk --cm(-no-ui)?$"]
+        onExited: exitCode => { if (exitCode === 0) root.applyLine("idle"); }
+    }
+
     function disconnect() {
-        Quickshell.execDetached(["pkill", "-f", "^([^ ]*/)?rustdesk --cm(-no-ui)?$"]);
-        root.applyLine("idle");
+        root.killer.running = true;
     }
 
     function copyId() {

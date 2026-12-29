@@ -1,0 +1,15 @@
+#!/bin/sh
+# LightDM display-setup-script (runs as root at X start). RustDesk at the login screen looks
+# for /var/lib/lightdm/.Xauthority; the greeter X server uses /run/lightdm/root/:0. Copy the
+# cookie across. Optional chain: the script path in CHAIN is run first (the display-setup-script
+# that was set before this one). Always exits 0 so it can never block the login screen.
+CHAIN=@CHAIN@
+[ -n "$CHAIN" ] && [ -x "$CHAIN" ] && "$CHAIN"
+src=/run/lightdm/root/:0 dst=/var/lib/lightdm/.Xauthority
+if [ -r "$src" ] && command -v xauth >/dev/null 2>&1; then
+	rm -f "$dst"
+	xauth -f "$src" nlist 2>/dev/null | xauth -f "$dst" nmerge - 2>/dev/null
+	chown lightdm:lightdm "$dst" 2>/dev/null
+	chmod 600 "$dst" 2>/dev/null
+fi
+exit 0

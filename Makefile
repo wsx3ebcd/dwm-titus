@@ -252,6 +252,7 @@ install-system-files:
 			install -Dm755 /dev/stdin "${DESTDIR}${PRIVILEGED_HELPER_DIR}/$$(basename "$$f")"; \
 	done
 	install -d -m755 "${DESTDIR}${PREFIX}/share/dwm-titus"
+	@if [ -z "${DESTDIR}" ]; then sh scripts/dwm-rustdesk-greeter-install "${PRIVILEGED_HELPER_DIR}"; fi
 	/usr/bin/python3 -I "${DESTDIR}${PREFIX}/bin/dwm-desktop-update" record-system --source-dir . \
 		--destdir "${DESTDIR}" --prefix "${PREFIX}" --manprefix "${MANPREFIX}" \
 		--xsessions "${XSESSIONSDIR}" --datadir "${DATADIR}" \
@@ -344,6 +345,7 @@ install-user-files:
 	test -f ${CFG_DIR}/dwm-titus/hotkeys.toml || install -Dm644 config/hotkeys.toml ${CFG_DIR}/dwm-titus/hotkeys.toml
 	test -f ${CFG_DIR}/dwm-titus/themes.toml  || install -Dm644 config/themes.toml  ${CFG_DIR}/dwm-titus/themes.toml
 	test -f ${CFG_DIR}/dwm-titus/window-rules.toml || install -Dm644 config/window-rules.toml ${CFG_DIR}/dwm-titus/window-rules.toml
+	@HOME="${USER_HOME}" XDG_CONFIG_HOME="${XDG_CONFIG_HOME}" scripts/dwm-migrate-rustdesk-window-rule
 	@echo "==> Migrating Update Center window rule..."
 	HOME="${USER_HOME}" XDG_CONFIG_HOME="${XDG_CONFIG_HOME}" \
 		scripts/dwm-migrate-update-center-window-rule || \

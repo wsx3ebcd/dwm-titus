@@ -1,0 +1,39 @@
+#!/bin/sh
+# Install step (root, from make install-system-files): let RustDesk reach the LightDM login
+# screen. Only when RustDesk, xauth and LightDM are all present. If another display-setup-script
+# is already set, it is chained (run first), not replaced. Exits 0 always.
+# Usage: dwm-rustdesk-greeter-install <hook-dir> [--dry-run]
+# Env for tests: LIGHTDM_DIR (default /etc/lightdm).
+hookdir=${1:-/usr/local/libexec/dwm-titus}
+dry=${2:-}
+ld=${LIGHTDM_DIR:-/etc/lightdm}
+here=$(dirname "$0")
+conf=$ld/lightdm.conf.d/60-rustdesk-greeter-xauth.conf
+hook=$hookdir/dwm-rustdesk-greeter-xauth
+
+skip() { echo "==> RustDesk greeter hook: skipped ($1)"; exit 0; }
+command -v rustdesk >/dev/null 2>&1 || skip "RustDesk not installed"
+command -v xauth >/dev/null 2>&1 || skip "xauth missing"
+command -v lightdm >/dev/null 2>&1 || [ -n "${LIGHTDM_DIR:-}" ] || skip "LightDM not installed"
+[ -d "$ld" ] || skip "$ld missing"
+if [ -f "$conf" ] && ! grep -q 'dwm-rustdesk-greeter-xauth' "$conf"; then
+	skip "$conf exists and is not ours"
+fi
+
+# An existing display-setup-script that is not ours becomes the chain.
+chain=$(cat "$ld/lightdm.conf" "$ld"/lightdm.conf.d/*.conf 2>/dev/null |
+	grep -E '^[[:space:]]*display-setup-script[[:space:]]*=' | grep -v 'dwm-rustdesk-greeter-xauth' |
+	tail -n1 | sed 's/^[^=]*=[[:space:]]*//; s/[[:space:]]*$//')
+case "$chain" in *[!A-Za-z0-9_./:+@-]*) skip "unsafe chained script path: $chain" ;; esac
+
+echo "==> RustDesk greeter hook: $hook${chain:+ (chains $chain)}"
+echo "    config: $conf"
+[ "$dry" = "--dry-run" ] && exit 0
+{
+	install -d -m755 "$hookdir" "$ld/lightdm.conf.d" &&
+		sed "s|@CHAIN@|\"$chain\"|" "$here/dwm-rustdesk-greeter-xauth" >"$hook.tmp" &&
+		chmod 755 "$hook.tmp" && mv -f "$hook.tmp" "$hook" &&
+		printf '[Seat:*]\ndisplay-setup-script=%s\n' "$hook" >"$conf.tmp" &&
+		mv -f "$conf.tmp" "$conf"
+} || echo "==> RustDesk greeter hook: install failed, login is unchanged"
+exit 0
