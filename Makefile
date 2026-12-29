@@ -207,6 +207,18 @@ install-files:
 		echo "==> DESTDIR set; skipping user configuration."; \
 	fi
 
+check-session:
+	@echo "==> Checking the login session targets..."
+	@bad=0; for d in "${DESTDIR}${XSESSIONSDIR}"/dwm*.desktop; do \
+		[ -e "$$d" ] || continue; \
+		t=$$(sed -n 's/^Exec=//p' "$$d" | head -n 1 | cut -d' ' -f1); \
+		if [ ! -x "${DESTDIR}$$t" ]; then \
+			echo "FAIL: $$d runs $$t, which is missing or not executable. Logins will fail." >&2; \
+			echo "      Fix: sudo install -Dm755 scripts/dwm-session $$t (or re-run make install)." >&2; \
+			bad=1; \
+		fi; \
+	done; [ "$$bad" -eq 0 ]
+
 install-system:
 	/usr/bin/python3 -I scripts/dwm-desktop-update guard-system-install --destdir "${DESTDIR}" -- $(MAKE) install-system-files
 
@@ -232,6 +244,7 @@ install-system-files:
 	for f in ${INSTALL_COMMANDS}; do \
 		install -Dm755 "$$f" "${DESTDIR}${PREFIX}/bin/$$(basename "$$f")"; \
 	done
+	$(MAKE) check-session
 	@echo "==> Installing privileged helpers..."
 	for f in ${PRIVILEGED_HELPERS}; do \
 		sed "s|@PREFIX@|${PREFIX}|g" "$$f" | \
@@ -929,6 +942,7 @@ check: check-picom check-picom-xvfb
 	check-quickshell-launcher check-quickshell-controls check-quickshell-audio check-quickshell-controlcenter check-quickshell-power check-quickshell-power-backend check-quickshell-power-model check-quickshell-session-actions check-quickshell-defaults-model check-quickshell-agent-settings check-quickshell-appearance-model check-quickshell-design-system check-quickshell-large-surfaces check-quickshell-large-surfaces-xvfb check-quickshell-panel-menus check-quickshell-panel-settings check-quickshell-command-menu check-quickshell-notifications check-quickshell-tray check-quickshell-health-xvfb check-quickshell-settings-xvfb check-quickshell-settings-responsiveness-xvfb check-quickshell-network check-quickshell-connectivity check-quickshell-qml check-lightdm-config check-terminal check-xvfb-runtime check-keyboard-layout install install-system install-user \
 	install-cursors install-app-themes check-app-themes native release release-check uninstall uninstall-files
 
+.PHONY: check-session
 .PHONY: check-clipboard
 .PHONY: check-clipboard-observer
 
