@@ -13,6 +13,8 @@ Usage:
   dwm-display-profile template
   dwm-display-profile dpi
   dwm-display-profile scale <profile>   (re-apply only DPI and cursor size)
+  dwm-display-profile init <profile>    (write the profile from the laptop's own
+                                         panel, apply it, and keep it at login)
 
 Profiles live in:
   $profile_dir
@@ -151,6 +153,62 @@ apply_profile() {
 	write_scale "$name"
 }
 
+# Internal panel (eDP/LVDS/DSI): prints "<output> <WxH> <rate>" of its current
+# mode, or nothing when there is none.
+internal_panel() {
+	need_xrandr
+	LC_ALL=C xrandr --query | awk '
+		/^[A-Za-z]/ { out = ""; cur = "" }
+		/^(eDP|LVDS|DSI)[-0-9A-Za-z]* connected/ && match($0, /[0-9]+x[0-9]+\+[0-9]+\+[0-9]+/) {
+			out = $1; cur = substr($0, RSTART, RLENGTH); sub(/\+.*/, "", cur) }
+		out != "" && /^[[:space:]]+[0-9]+x[0-9]+/ {
+			for (i = 2; i <= NF; i++) if ($i ~ /\*/) {
+				rate = $i; gsub(/[*+]/, "", rate)
+				print out, $1, rate; exit } }'
+}
+
+# init <profile>: keep the panel's current mode as a profile, give it a DPI and
+# cursor size, apply it now, and make it stick: a managed block in ~/.Xresources
+# (merged by the display manager's Xsession) and an XDG autostart entry for the
+# xrandr part. An existing profile or .scale file is kept as it is.
+init_profile() {
+	local name=$1 info output mode rate file scale cfg xres autostart tmp
+	info=$(internal_panel)
+	if [[ -z $info ]]; then
+		printf 'dwm-display-profile: no internal panel found, nothing written\n'
+		return 0
+	fi
+	read -r output mode rate <<<"$info"
+	file=$(profile_path "$name")
+	scale=${file%.conf}.scale
+	mkdir -p "$profile_dir"
+	if [[ ! -f $file ]]; then
+		printf '%s --primary --mode %s --rate %s\n' "$output" "$mode" "$rate" >"$file"
+	fi
+	if [[ ! -f $scale ]]; then
+		printf 'dpi=%s\ncursor-size=32\n' "$(auto_dpi)" >"$scale"
+	fi
+	apply_profile "$name"
+
+	cfg=${XDG_CONFIG_HOME:-$HOME/.config}
+	xres=${DWM_XRESOURCES:-$HOME/.Xresources}
+	tmp=$(mktemp)
+	[[ ! -f $xres ]] || sed '/^# BEGIN dwm-display-profile$/,/^# END dwm-display-profile$/d' "$xres" >"$tmp"
+	{
+		printf '# BEGIN dwm-display-profile\n'
+		cat "$cfg/dwm-titus/display-scale.Xresources"
+		printf '# END dwm-display-profile\n'
+	} >>"$tmp"
+	cat "$tmp" >"$xres"
+	rm -f "$tmp"
+
+	autostart="$cfg/autostart/dwm-display-profile.desktop"
+	mkdir -p "${autostart%/*}"
+	printf '[Desktop Entry]\nType=Application\nName=Display profile\nExec=dwm-display-profile apply %s\nX-GNOME-Autostart-enabled=true\n' \
+		"$name" >"$autostart"
+	printf 'dwm-display-profile: %s active (%s)\n' "$name" "$(<"$file")"
+}
+
 print_current() {
 	need_xrandr
 	xrandr --query
@@ -187,6 +245,13 @@ main() {
 		;;
 	template)
 		print_template
+		;;
+	init)
+		[[ $# -eq 2 ]] || {
+			usage >&2
+			return 2
+		}
+		init_profile "$2"
 		;;
 	dpi)
 		auto_dpi
