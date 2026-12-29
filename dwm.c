@@ -3710,7 +3710,7 @@ scanaltbars(void)
 				break;
 		m = recttomon(wa.x, wa.y, wa.width, wa.height);
 		if (!m || INTERSECT(wa.x, wa.y, wa.width, wa.height, m) <= 0)
-			m = oldm;
+			m = oldm ? oldm : m; /* parked (hidden) bar of a lost monitor binding stays ours */
 		if (!m)
 			continue;
 		updatealtbar(m, wins[i], &wa);
@@ -5459,6 +5459,10 @@ togglebar(const Arg *arg)
 	 */
 	if (!selmon->traywin)
 		scantray();
+	/* dwm lost its bar window (bh 0): Super+M / togglebar would only flip a flag.
+	 * Rediscover the panel first so the toggle moves it and the work area. */
+	if (!selmon->barwin)
+		scanaltbars();
 
 	selmon->showbar = selmon->pertag->showbars[selmon->pertag->curtag] = !selmon->showbar;
 	updatebarpos(selmon);
