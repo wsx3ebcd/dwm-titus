@@ -76,5 +76,6 @@ rules = [
   # bar panel is its UI. RustDesk sets the title " - RustDesk" only after mapping, so
   # dwm re-checks title rules on every title change. "cmd" limits it to the --cm
   # process, so the main window and outgoing remote windows stay visible.
-  { class="rustdesk", title=" - RustDesk", cmd="--cm", hidden=1, noswallow=1 },
+  # WM_CLASS is ("rustdesk", "Rustdesk"): class matches the capitalized second part.
+  { class="Rustdesk", title=" - RustDesk", cmd="--cm", hidden=1, noswallow=1 },
 ]
