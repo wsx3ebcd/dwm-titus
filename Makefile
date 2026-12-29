@@ -212,6 +212,7 @@ check-session:
 	@bad=0; for d in "${DESTDIR}${XSESSIONSDIR}"/dwm*.desktop; do \
 		[ -e "$$d" ] || continue; \
 		t=$$(sed -n 's/^Exec=//p' "$$d" | head -n 1 | cut -d' ' -f1); \
+		case "$$t" in /*) ;; *) t="${PREFIX}/bin/$$t" ;; esac; \
 		if [ ! -x "${DESTDIR}$$t" ]; then \
 			echo "FAIL: $$d runs $$t, which is missing or not executable. Logins will fail." >&2; \
 			echo "      Fix: sudo install -Dm755 scripts/dwm-session $$t (or re-run make install)." >&2; \
