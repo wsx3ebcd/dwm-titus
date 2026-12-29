@@ -12,4 +12,10 @@ if [ -S "$bus" ]; then
 	DBUS_SESSION_BUS_ADDRESS="unix:path=$bus"
 	export DBUS_SESSION_BUS_ADDRESS
 fi
+# Run the dwm installed beside this script, so a stale copy earlier in PATH
+# (for example ~/.local/bin/dwm) cannot shadow the one make install just wrote.
+here=$(dirname "$0")
+if [ -x "$here/dwm" ]; then
+	exec "$here/dwm" "$@"
+fi
 exec dwm "$@"

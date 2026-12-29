@@ -466,6 +466,7 @@ check-timesync:
 check-session-guards:
 	tests/test-autostart.sh
 	tests/test-autostop.sh
+	tests/test-session-dwm-path.sh
 
 check-session-migration:
 	tests/test-graphical-session-migration.sh
