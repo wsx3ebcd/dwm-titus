@@ -202,6 +202,8 @@ typedef struct {
 	int fullscreen;
 	int fakefullscreen;
 	int ignoresizehints;
+	const char *cmd; /* substring of the owner process command line, or NULL */
+	int hidden; /* keep the client on no tag: managed but never shown */
 } Rule;
 
 enum { RuleFullscreenNone, RuleFullscreenReal, RuleFullscreenWindowed };
@@ -511,7 +513,7 @@ static int           rt_nkeys = 0;
 /* Runtime window rules loaded from window-rules.toml */
 #define TOML_RULES_MAX 64
 static Rule          rt_rules_buf[TOML_RULES_MAX];
-static char          rt_rules_strbuf[TOML_RULES_MAX * 3][TOML_MAX_STR];
+static char          rt_rules_strbuf[TOML_RULES_MAX * 4][TOML_MAX_STR];
 static Rule         *rt_rules  = NULL;
 static int           rt_nrules = 0;
 /* Runtime border pixel width (initialized to 1; overridden by themes.toml) */
@@ -607,6 +609,31 @@ pathjoin(char *dst, size_t dstsz, const char *dir, const char *name)
 	return 1;
 }
 
+/* Rule "cmd": match a substring of the owning process command line (NULs read as spaces).
+ * Read from /proc only for rules that ask for it. */
+static int
+cmdlinematch(pid_t pid, const char *needle)
+{
+	char path[64], buf[512];
+	FILE *f;
+	size_t n, i;
+
+	if (!needle)
+		return 1;
+	if (pid <= 0)
+		return 0;
+	snprintf(path, sizeof path, "/proc/%ld/cmdline", (long)pid);
+	if (!(f = fopen(path, "r")))
+		return 0;
+	n = fread(buf, 1, sizeof buf - 1, f);
+	fclose(f);
+	for (i = 0; i < n; i++)
+		if (!buf[i])
+			buf[i] = ' ';
+	buf[n] = '\0';
+	return strstr(buf, needle) != NULL;
+}
+
 int
 applyrules(Client *c)
 {
@@ -616,6 +643,7 @@ applyrules(Client *c)
 	Monitor *m;
 	XClassHint ch = { NULL, NULL };
 	int fullscreen = 0;
+	int hide = 0;
 
 	/* rule matching */
 	c->isfloating = 0;
@@ -634,7 +662,8 @@ applyrules(Client *c)
 		r = &active_rules[i];
 		if ((!r->title || strstr(c->name, r->title))
 		&& (!r->class || strstr(class, r->class))
-		&& (!r->instance || strstr(instance, r->instance)))
+		&& (!r->instance || strstr(instance, r->instance))
+		&& cmdlinematch(c->pid, r->cmd))
 		{
 			fullscreen = r->fakefullscreen ? RuleFullscreenWindowed
 				: (r->fullscreen ? RuleFullscreenReal : RuleFullscreenNone);
@@ -646,6 +675,7 @@ applyrules(Client *c)
 			if (c->alwaysontop)
 				c->isfloating = 1;
 			c->tags |= r->tags;
+			hide = r->hidden;
 			for (m = mons; m && m->num != r->monitor; m = m->next);
 			if (m)
 				c->mon = m;
@@ -673,6 +703,8 @@ applyrules(Client *c)
 		/* Mask to only valid tags for this monitor */
 		c->tags &= montags;
 	}
+	if (hide)
+		c->tags = 0;
 	return fullscreen;
 }
 
@@ -697,7 +729,8 @@ applytitlerules(Client *c)
 		r = &active_rules[i];
 		if ((!r->title || strstr(c->name, r->title))
 		&& (!r->class || strstr(class, r->class))
-		&& (!r->instance || strstr(instance, r->instance))) {
+		&& (!r->instance || strstr(instance, r->instance))
+		&& cmdlinematch(c->pid, r->cmd)) {
 			ignoresizehints = r->ignoresizehints;
 			/* Include class-only overrides in last-matching-rule precedence. */
 			titlefullscreen = !r->title ? RuleFullscreenNone
@@ -707,6 +740,12 @@ applytitlerules(Client *c)
 				continue;
 			c->isterminal = r->isterminal;
 			c->noswallow = r->noswallow;
+			/* A title that only appears after mapping (RustDesk cm) hides the client now. */
+			if (r->hidden && c->tags) {
+				c->tags = 0;
+				setclientdesktop(c);
+				changed = 1;
+			}
 			if (r->isfloating && !c->isfloating) {
 				c->isfloating = 1;
 				changed = 1;
@@ -2784,6 +2823,8 @@ propertynotify(XEvent *e)
 			updatetitle(c);
 			if (applytitlerules(c)) {
 				arrange(c->mon);
+				if (!c->tags)
+					focus(NULL); /* a hidden client must not keep focus */
 				restackprioritywindows();
 			}
 			if (c == c->mon->sel)
@@ -4644,22 +4685,24 @@ load_rules_toml(const char *user_path, const char *default_path)
 		const TomlValue *vterm = toml_table_get(&doc, "rules", i, "isterminal");
 		const TomlValue *vno   = toml_table_get(&doc, "rules", i, "noswallow");
 		const TomlValue *vmon  = toml_table_get(&doc, "rules", i, "monitor");
+		const TomlValue *vcmd  = toml_table_get(&doc, "rules", i, "cmd");
+		const TomlValue *vhid  = toml_table_get(&doc, "rules", i, "hidden");
 		Rule *r = &rt_rules_buf[nk];
 		if (vc && vc->type == TOML_STRING && vc->s[0]) {
-			copystr(rt_rules_strbuf[nk*3+0], TOML_MAX_STR, vc->s);
-			r->class = rt_rules_strbuf[nk*3+0];
+			copystr(rt_rules_strbuf[nk*4+0], TOML_MAX_STR, vc->s);
+			r->class = rt_rules_strbuf[nk*4+0];
 		} else {
 			r->class = NULL;
 		}
 		if (vi && vi->type == TOML_STRING && vi->s[0]) {
-			copystr(rt_rules_strbuf[nk*3+1], TOML_MAX_STR, vi->s);
-			r->instance = rt_rules_strbuf[nk*3+1];
+			copystr(rt_rules_strbuf[nk*4+1], TOML_MAX_STR, vi->s);
+			r->instance = rt_rules_strbuf[nk*4+1];
 		} else {
 			r->instance = NULL;
 		}
 		if (vt && vt->type == TOML_STRING && vt->s[0]) {
-			copystr(rt_rules_strbuf[nk*3+2], TOML_MAX_STR, vt->s);
-			r->title = rt_rules_strbuf[nk*3+2];
+			copystr(rt_rules_strbuf[nk*4+2], TOML_MAX_STR, vt->s);
+			r->title = rt_rules_strbuf[nk*4+2];
 		} else {
 			r->title = NULL;
 		}
@@ -4673,6 +4716,13 @@ load_rules_toml(const char *user_path, const char *default_path)
 		r->isterminal = (vterm && vterm->type == TOML_INT) ? (int)vterm->i         : 0;
 		r->noswallow  = (vno   && vno->type   == TOML_INT) ? (int)vno->i           : 0;
 		r->monitor    = (vmon  && vmon->type  == TOML_INT) ? (int)vmon->i          : -1;
+		if (vcmd && vcmd->type == TOML_STRING && vcmd->s[0]) {
+			copystr(rt_rules_strbuf[nk*4+3], TOML_MAX_STR, vcmd->s);
+			r->cmd = rt_rules_strbuf[nk*4+3];
+		} else {
+			r->cmd = NULL;
+		}
+		r->hidden     = vhid && vhid->type == TOML_INT && vhid->i == 1;
 		nk++;
 	}
 	rt_rules  = rt_rules_buf;
