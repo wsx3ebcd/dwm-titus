@@ -2,12 +2,11 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// RustDesk state for the bar pill and panel. One long-lived listener:
-// `xprop -spy` blocks until the window list changes, so nothing runs in between.
-// A session is the `rustdesk --cm` (or `--cm-no-ui`) process, which exists only while
-// someone is connected. Its "<peer> - RustDesk" window is unmapped so it never shows in
-// dwm; the peer name comes from that title, else the server log.
-// Events: window list changes and Connection opened/closed lines in the server log.
+// RustDesk state for the bar pill and panel. One long-lived listener that only wakes on
+// "Connection opened/closed" lines in the RustDesk server log (tail -F), so nothing runs
+// between sessions. The cm window is hidden by a dwm rule (config/window-rules.toml), not
+// here. The peer name comes from the cm window title once RustDesk sets it; until then the
+// bar shows the peer address from the log line.
 QtObject {
     id: root
 
@@ -26,6 +25,8 @@ QtObject {
             root.remoteUser = f[1] || "";
             root.connectedSince = f[2] || "";
             root.connected = true;
+        } else if (line.indexOf("peer\t") === 0) {
+            root.remoteUser = line.slice(5);
         } else if (line === "idle") {
             root.connected = false;
             root.remoteUser = "";
@@ -41,30 +42,38 @@ QtObject {
 
     readonly property var watcher: Process {
         running: root.installed
-        command: ["sh", "-c", [
-            'echo "id $(rustdesk --get-id 2>/dev/null)"',
+        command: ["bash", "-c", [
             'log="$HOME/.local/share/logs/RustDesk/server/rustdesk_rCURRENT.log"',
-            'pat="^([^ ]*/)?rustdesk --cm(-no-ui)?\\$"',
-            '{',
-            '  xprop -root -spy _NET_CLIENT_LIST 2>/dev/null &',
-            '  tail -n0 -F "$log" 2>/dev/null | grep --line-buffered -E "Connection (opened|closed)" &',
-            '  wait',
-            '} | while read -r _; do',
-            '  sleep 1',
-            '  pid=$(pgrep -o -f "$pat")',
-            '  if [ -z "$pid" ]; then echo idle; continue; fi',
-            '  for i in 1 2 3 4 5; do',
-            '    title=$(xdotool search --all --pid "$pid" --name " - RustDesk$" getwindowname %@ 2>/dev/null | head -n1)',
-            '    [ -n "$title" ] && break; sleep 1',
+            'pat="^([^ ]*/)?rustdesk --cm(-no-ui)?\$"',
+            'echo "id $(rustdesk --get-id 2>/dev/null)"',
+            // The cm window gets its " - RustDesk" title after mapping; wait for it (no polling)
+            // and print the peer name. Only windows owned by a --cm process count.
+            'peer() {',
+            '  local w p',
+            '  for w in $(timeout 8 xdotool search --sync --all --class rustdesk --name " - RustDesk$" 2>/dev/null); do',
+            '    p=$(xdotool getwindowpid "$w" 2>/dev/null) || continue',
+            '    tr "\\0" " " <"/proc/$p/cmdline" 2>/dev/null | grep -q -- "--cm" || continue',
+            '    w=$(xdotool getwindowname "$w"); printf "peer\\t%s\\n" "${w% - RustDesk}"; return',
             '  done',
-            // shortcut: RustDesk on Linux has no option to hide the cm window and sets its
-            // title after mapping, so a dwm rule cannot catch it. Unmap only the cm process's
-            // own window; the cm process keeps the session alive, the bar is the only UI.
-            '  xdotool search --all --pid "$pid" --name " - RustDesk$" windowunmap %@ 2>/dev/null',
-            '  who="${title% - RustDesk}"',
-            '  [ -z "$title" ] && who=$(grep "Connection opened from" "$log" 2>/dev/null | tail -n1 | sed "s/.*from \\(.*\\):[0-9]*\\./\\1/")',
-            '  since=$(ps -o lstart= -p "$pid" | awk \'{print $4}\')',
-            '  printf "conn\\t%s\\t%s\\n" "${who:-remote}" "$since"',
+            '}',
+            'ids=" "',
+            // Session already running when the bar starts (restart or hot reload).
+            'if pid=$(pgrep -o -f "$pat"); then',
+            '  printf "conn\\tremote\\t%s\\n" "$(ps -o lstart= -p "$pid" | awk \'{print $4}\')"',
+            '  peer &',
+            'fi',
+            'tail -n0 -F "$log" 2>/dev/null | grep --line-buffered -E "Connection (opened|closed)" |',
+            'while read -r _ _ _ _ _ id _ act from; do',
+            '  case "$act" in',
+            '    opened)',
+            '      ids="$ids$id "',
+            '      from=${from#from }; from=${from%:*}',
+            '      printf "conn\\t%s\\t%s\\n" "${from:-remote}" "$(date +%H:%M:%S)"',
+            '      peer & ;;',
+            '    closed*)',
+            '      ids=${ids/ $id / }',
+            '      [ "$ids" = " " ] && echo idle ;;',
+            '  esac',
             'done'
         ].join("\n")]
         stdout: SplitParser {
@@ -72,14 +81,20 @@ QtObject {
         }
     }
 
+    // shortcut: RustDesk has no CLI or option to close one inbound session. Killing the cm
+    // process drops the IPC link, so the server closes the session, but the peer sees an
+    // error and may auto-reconnect. Upgrade only if RustDesk adds a close command.
     function disconnect() {
         Quickshell.execDetached(["pkill", "-f", "^([^ ]*/)?rustdesk --cm(-no-ui)?$"]);
+        root.applyLine("idle");
     }
 
     function copyId() {
-        if (root.rustdeskId.length > 0) {
-            Quickshell.execDetached(["sh", "-c", 'printf %s "$1" | xclip -selection clipboard', "sh", root.rustdeskId]);
-        }
+        Quickshell.execDetached(["sh", "-c", [
+            'id=$1; [ -n "$id" ] || id=$(rustdesk --get-id 2>/dev/null); [ -n "$id" ] || exit 1',
+            'command -v xclip >/dev/null 2>&1 || { notify-send "RustDesk" "Copy ID needs xclip"; exit 1; }',
+            'printf %s "$id" | xclip -selection clipboard -i >/dev/null 2>&1'
+        ].join("\n"), "sh", root.rustdeskId]);
     }
 
     function openRustDesk() {
