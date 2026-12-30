@@ -590,6 +590,23 @@ def cached_renderer(config):
     return gpu
 
 
+def shipped_default(config):
+    # True when the active config is byte-identical to a copy we shipped, so the
+    # user never chose its glx backend. An edited config is left alone.
+    try:
+        text = config.docs[config.path].text
+    except KeyError:
+        return False
+    here = Path(__file__).resolve().parent.parent
+    for root in (here, Path.home() / ".local/share/dwm-titus"):
+        try:
+            if (root / "config/picom/picom.conf").read_text() == text:
+                return True
+        except OSError:
+            pass
+    return False
+
+
 def backend(config, detect=True, use_cache=False):
     selected = config.scalar("backend", "auto")
     override = os.environ.get("PICOM_BACKEND", "")
@@ -604,6 +621,15 @@ def backend(config, detect=True, use_cache=False):
     effective = override or selected
     if effective == "auto":
         effective = "glx" if gpu in ("intel", "amd") else "xrender"
+    elif (
+        gpu == "software"
+        and not override
+        and effective in ("glx", "egl")
+        and shipped_default(config)
+    ):
+        # shortcut: glx on llvmpipe (VM) leaves the screen without the bar; only
+        # the shipped config is demoted, upgrade if user configs need it too.
+        effective = "xrender"
     return selected, effective, override, gpu
 
 

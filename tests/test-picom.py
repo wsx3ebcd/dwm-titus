@@ -289,6 +289,19 @@ class PicomTests(unittest.TestCase):
             with self.assertRaises(picom.Error):
                 picom.mutate("set-backend", ["glx"], picom.Configuration().revision())
 
+    def test_software_gl_demotes_only_shipped_glx(self):
+        shipped = Path(__file__).resolve().parents[1]
+        text = (shipped / "config/picom/picom.conf").read_text()
+        for body, gpu, expected in [
+            (text, "software", "xrender"),
+            (text, "intel", "glx"),
+            (text, "nvidia", "glx"),
+            (text + "# mine\n", "software", "glx"),
+        ]:
+            config = self.write(body)
+            with patch.object(picom, "renderer", return_value=gpu):
+                self.assertEqual(picom.backend(config)[1], expected, (gpu, body[-8:]))
+
     def test_active_renderer_not_pci_inventory(self):
         for vendor, gl, accelerated, expected in [
             ("Intel", "Mesa Intel Graphics", 1, "intel"),
