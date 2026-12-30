@@ -1,48 +1,59 @@
 @import url("resource:///org/gtk/libgtk/theme/Adwaita/gtk-dark.css");
 
-/* Safe built-in palette. The active dwm-titus theme overrides these names
-   through theme.css, written by scripts/dwm-greeter-theme. If that file is
-   missing or broken, GTK skips it and this look stays. */
-@define-color login_bg #0f151d;
-@define-color login_fg #e5eaf0;
-@define-color login_muted #8997aa;
-@define-color login_field #111923;
-@define-color login_border #263445;
-@define-color login_accent #5e9cff;
-@define-color login_border_hi @login_border_hi;
-@define-color login_hover @login_hover;
-@define-color login_accent_hi @login_accent_hi;
-@define-color login_bar @login_bar;
-@define-color login_onaccent #0f151d;
+/* dwm-titus greeter: same roles as the Quickshell Theme.qml.
+   Flat surfaces, no shadow, no glow, one 1px border (Theme.popupBorder),
+   6px radius on controls (Theme.controlRadius). The active theme overrides
+   these names through theme.css, written by scripts/dwm-greeter-theme. If that
+   file is missing or broken, GTK skips it and this built-in Nord look stays. */
+@define-color login_bg #2E3440;
+@define-color login_fg #D8DEE9;
+@define-color login_muted #8c929d;
+@define-color login_field #434C5E;
+@define-color login_border #4a5a6c;
+@define-color login_accent #81A1C1;
+@define-color login_border_hi #81A1C1;
+@define-color login_hover #4C566A;
+@define-color login_accent_hi #9db6cf;
+@define-color login_bar #D8DEE9;
+@define-color login_onaccent #2E3440;
 @import url("file:///var/lib/lightdm/dwm-theme/theme.css");
+
+* {
+  font-family: "MesloLGS Nerd Font Mono", "MesloLGS Nerd Font", "MesloLGS NF", Cantarell, sans-serif;
+  text-shadow: none;
+  box-shadow: none;
+}
 
 window {
   color: @login_fg;
 }
 
-/* Login box: no card, controls float on the background. */
+/* No card: controls sit on the flat background. */
 #login_window,
-#login_window.background {
-  background-color: transparent;
-  border: 0;
-  box-shadow: none;
-}
-
+#login_window.background,
 #login_window frame,
-#login_window frame > border {
+#login_window frame > border,
+#login_window decoration,
+#login_box,
+#login_box > * {
   background-color: transparent;
+  background-image: none;
   border: 0;
+  border-image: none;
   box-shadow: none;
 }
 
 #login_window label {
   color: @login_fg;
-  font-size: 15px;
+  font-size: 16px;
 }
 
-/* Every user state shares one grid: photo | name row, entry, button.
-   Pin sizes on all of them so rahul, other users, "Other..." (username_entry)
-   and the no-avatar case keep the same edges. */
+/* One column, every user state on the same edges. */
+#login_box {
+  min-width: 440px;
+}
+
+/* Photo: round crop (patched greeter), flat plate, one 1px border. */
 #user_image,
 #user_image_border {
   min-width: 112px;
@@ -51,12 +62,10 @@ window {
   padding: 0;
 }
 
-/* Round photo (cropped in the patched greeter) with a thin accent ring. */
 #user_image {
-  padding: 3px;
-  border: 2px solid @login_accent;
+  background-color: @login_field;
+  border: 1px solid @login_border;
   border-radius: 50%;
-  background-color: transparent;
 }
 
 #user_combobox,
@@ -68,8 +77,8 @@ window {
 }
 
 #user_combobox {
-  min-height: 56px;
-  margin: 0 0 8px 0;
+  min-height: 48px;
+  margin: 8px 0 0 0;
   padding: 0;
 }
 
@@ -78,48 +87,60 @@ window {
 #user_combobox > box,
 #user_combobox cellview,
 #user_combobox arrow {
-  font-size: 24px;
-  font-weight: 600;
+  font-size: 22px;
+  font-weight: 700;
   color: @login_fg;
   background-image: none;
   background-color: transparent;
   border: 0;
   box-shadow: none;
+  text-shadow: none;
 }
 
 #user_combobox:hover,
 #user_combobox button:hover {
-  background-color: alpha(@login_fg, 0.07);
-  border-radius: 12px;
+  background-color: @login_hover;
+  border-radius: 6px;
 }
 
-/* Pill fields and buttons. */
+#user_combobox arrow {
+  opacity: 0.6;
+}
+
+/* Fields and buttons: flat surface, 1px border, 6px radius. */
 entry,
 #username_entry,
 #password_entry,
 #prompt_entry {
-  min-height: 60px;
-  margin: 0;
-  padding: 0 26px;
-  border-radius: 999px;
+  min-height: 52px;
+  margin: 12px 0 0 0;
+  padding: 0 16px;
+  border-radius: 6px;
   background-image: none;
   background-color: @login_field;
   color: @login_fg;
   caret-color: @login_fg;
   border: 1px solid @login_border;
-  box-shadow: none;
-  font-size: 23px;
+  font-size: 22px;
 }
 
-/* The greeter hard-codes width_request=200 on both entries (CSS min-width
-   cannot widen them) and names them #prompt_entry, not #password_entry.
-   They are hexpand, so widen their parent box instead:
-   620 - 48 margins - 80 photo - 18 gap = about 470px entry. */
-#login_box {
-  min-width: 620px;
+/* Password bullets: 3x the text size. */
+#password_entry,
+#prompt_entry {
+  font-family: Cantarell, "DejaVu Sans", sans-serif; /* Meslo's bullet glyph is tiny */
+  font-size: 46px;
+  letter-spacing: 6px;
 }
 
-/* The id rules above out-rank plain `entry:state`, so state rules name the ids too. */
+#password_entry placeholder,
+#password_entry text placeholder,
+#prompt_entry placeholder,
+#prompt_entry text placeholder {
+  font-size: 22px;
+  letter-spacing: 0;
+}
+
+/* State rules name the ids too: id rules out-rank plain `entry:state`. */
 entry:hover,
 #username_entry:hover,
 #password_entry:hover,
@@ -132,96 +153,74 @@ entry:focus,
 #password_entry:focus,
 #prompt_entry:focus {
   border-color: @login_accent;
-  box-shadow: 0 0 14px alpha(@login_accent, 0.22);
-}
-
-/* Vertical rhythm, top to bottom: picker, username, password, buttons.
-   GtkGrid row_spacing (6px, set in the .ui, not CSS) adds to these margins.
-   GtkGrid ignores rows whose only child is hidden, so hiding the username
-   entry does not double the gap; no CSS row-spacing exists to reset. */
-#username_entry,
-#password_entry,
-#prompt_entry {
-  margin-top: 8px;
-}
-
-/* Password bullets follow font-size: 3x bigger than the 23px text. GTK 3 has
-   no placeholder pseudo-class, so the placeholder grows too unless the
-   "placeholder" node below matches (harmless if it does not). */
-#password_entry {
-  font-size: 46px;
-  letter-spacing: 8px;
-}
-
-#password_entry placeholder,
-#password_entry text placeholder {
-  font-size: 23px;
-  letter-spacing: 0;
 }
 
 entry selection {
-  background-color: alpha(@login_accent, 0.4);
-  color: @login_fg;
+  background-color: @login_accent;
+  color: @login_onaccent;
 }
 
 button {
+  box-shadow: none;
   min-height: 40px;
-  padding: 0 18px;
-  border-radius: 999px;
+  padding: 0 16px;
+  border-radius: 6px;
   background-image: none;
   background-color: @login_field;
   color: @login_fg;
   border: 1px solid @login_border;
-  box-shadow: none;
-  text-shadow: none;
 }
 
 button:hover,
 button:focus {
   background-color: @login_hover;
-  border-color: @login_accent;
+  border-color: @login_border_hi;
 }
 
 button label {
   color: inherit;
 }
 
-#login_button {
-  min-height: 52px;
-  margin: 0;
-  padding: 0 34px;
-  font-size: 17px;
+/* Button row (GtkBox box2): the greeter packs Cancel at the START and Log In
+   at the END; CSS cannot change packing. So Cancel gets a fixed left margin
+   that parks it just left of Log In. Math: row = 440 - 2x24 margins = 392.
+   Real widths = min-width + padding 2x16 + border 2: Log In 96 -> 130,
+   Cancel 80 -> 114. 392 - 130 - 16 (gap) - 114 = 132px margin.
+   Change one, change all. Scoped to #login_box: the power dialog has its own
+   #cancel_button. */
+#login_box #login_button,
+#login_box #cancel_button {
+  min-height: 44px;
+  margin-top: 16px;
+  padding: 0 16px;
+  font-size: 16px;
+}
+
+#login_box #login_button {
+  min-width: 96px;
+  font-weight: 700;
   background-color: @login_accent;
   color: @login_onaccent;
   border-color: @login_accent;
-  font-weight: 600;
 }
 
-/* Button row (GtkBox box2): the greeter packs Cancel at the START (left edge)
-   and Log In at the END, and CSS cannot change packing. So Cancel gets a fixed
-   left margin that parks it just left of Log In. Math, with #login_box
-   min-width 620 and 24px row margins: row = 572px. GTK 3 min-width is the
-   content box, so real widths add padding (2x12) and border (2x1): Cancel
-   110 -> 136, Log In 130 -> 156. 572 - 156 - 12 (gap) - 136 = 268px margin
-   (a 320px margin earlier hid Cancel under Log In). Change one, change all.
-   Scoped to #login_box: the power dialog has its own #cancel_button. */
-#login_box #login_button {
-  margin-top: 14px;
-  min-width: 130px;
-  padding: 0 12px;
+#login_box #login_button label {
+  font-size: 16px;
+  color: @login_onaccent;
+}
+
+#login_box #login_button:hover,
+#login_box #login_button:focus {
+  background-color: @login_accent_hi;
+  border-color: @login_accent_hi;
 }
 
 #login_box #cancel_button {
-  min-width: 110px;
-  min-height: 52px;
-  margin: 14px 0 0 268px;
-  padding: 0 12px;
-  font-size: 17px;
+  min-width: 80px;
+  margin-left: 132px;
   background-color: transparent;
-  background-image: none;
-  color: @login_muted;
-  border: 1px solid @login_border;
-  box-shadow: none;
+  color: @login_fg;
+  border-color: @login_border;
 }
 
 #login_box #cancel_button label {
@@ -230,25 +229,13 @@ button label {
 
 #login_box #cancel_button:hover,
 #login_box #cancel_button:focus {
-  background-color: alpha(@login_accent, 0.08);
-  color: @login_fg;
-  border-color: @login_accent;
+  background-color: @login_hover;
+  border-color: @login_border_hi;
 }
 
-#login_button:hover,
-#login_button:focus {
-  background-color: @login_accent_hi;
-  border-color: @login_accent_hi;
-}
-
-#login_button label {
-  font-size: 17px;
-  color: @login_onaccent;
-}
-
-/* Bottom bar: fully transparent. The live greeter window is unfocused, so
-   every rule needs a :backdrop twin (a 9% dark band survived without them). #panel_window carries the .background and
-   .osd style classes, which Adwaita paints, so reset those too. */
+/* Bottom bar: no background. The live greeter window is unfocused, so every
+   rule needs a :backdrop twin. #panel_window carries .background and .osd,
+   which Adwaita paints, so reset those too. */
 #panel_window,
 #panel_window.background,
 #panel_window.osd,
@@ -268,18 +255,14 @@ button label {
   background-image: none;
   border: 0;
   border-image: none;
-  box-shadow: none;
-  text-shadow: none;
 }
 
 #panel_window menubar {
-  padding: 0 18px;
+  padding: 0 16px;
 }
 
-/* ROOT CAUSE of the dark band: "~spacer" (and "~separator") panel items are
-   GtkSeparatorMenuItem with no name, so only Adwaita's `separator` rule
-   (rgba(0,0,0,.1)) styled them. They expand across the bar, so that 10% black
-   showed as a 60px band between host and clock. */
+/* "~spacer" and "~separator" items are unnamed GtkSeparatorMenuItems that
+   Adwaita paints as a dark band; reset them. */
 #panel_window menubar > separator,
 #panel_window menubar > separator:backdrop,
 #panel_window menubar separator.panel-item-spacer,
@@ -287,33 +270,27 @@ button label {
   background-color: transparent;
   background-image: none;
   border: 0;
-  box-shadow: none;
   min-width: 0;
   min-height: 0;
 }
 
-/* Host and clock are GtkSeparatorMenuItem (CSS node "separator"). */
+/* Bar items are small icon buttons like the Quickshell close button: no
+   border at rest, surface fill and 1px border on hover. Host and clock are
+   GtkSeparatorMenuItems (CSS node "separator") and stay plain text. */
 #panel_window menubar > menuitem,
-#panel_window menubar > menuitem:hover,
-#panel_window menubar > menuitem:focus,
-#panel_window menubar > menuitem:active,
-#panel_window menubar > menuitem:selected,
-#panel_window menubar > menuitem:checked,
 #panel_window menubar > menuitem:disabled,
 #panel_window menubar > menuitem:backdrop,
 #panel_window menubar > separator#host_menuitem,
 #panel_window menubar > separator#clock_menuitem {
-  margin: 0 4px 12px 4px;
-  padding: 0 14px;
+  margin: 0 4px 16px 4px;
+  padding: 0 12px;
   min-width: 0;
-  min-height: 48px;
-  border: 0;
-  border-radius: 0;
+  min-height: 36px;
+  border: 1px solid transparent;
+  border-radius: 6px;
   color: @login_bar;
   background-color: transparent;
   background-image: none;
-  box-shadow: none;
-  text-shadow: none;
   opacity: 1;
 }
 
@@ -322,8 +299,8 @@ button label {
 #panel_window menubar > menuitem:active,
 #panel_window menubar > menuitem:selected {
   color: @login_fg;
-  background-color: alpha(@login_fg, 0.09);
-  border-radius: 12px;
+  background-color: @login_hover;
+  border-color: @login_border_hi;
 }
 
 #panel_window menubar > menuitem label,
@@ -331,57 +308,51 @@ button label {
 #panel_window menubar > separator#host_menuitem label,
 #panel_window menubar > separator#clock_menuitem label {
   color: inherit;
-  font-size: 17px;
+  font-size: 16px;
 }
 
 #panel_window menubar > menuitem image,
 #panel_window menubar > menuitem:disabled image {
   color: inherit;
-  -gtk-icon-size: 24px;
-  min-width: 24px;
-  min-height: 24px;
+  -gtk-icon-size: 20px;
+  min-width: 20px;
+  min-height: 20px;
   -gtk-icon-effect: none;
 }
 
 /* Popup menus: ONE style for the power, session and indicator menus and the
-   user dropdown (a GtkComboBox popup, "window.popup menu"). The combobox
-   variants repeat each rule with #user_combobox so no id rule above wins. */
+   user dropdown (a GtkComboBox popup). Flat, 1px border. Square corners: the
+   greeter has no compositor, so a rounded popup shows black corners. */
 menu,
 .menu,
 window.popup menu,
 #user_combobox menu,
 #user_combobox window.popup menu {
-  background-color: @login_onaccent;
+  background-color: @login_bg;
   background-image: none;
   color: @login_fg;
   border: 1px solid @login_border;
-  /* Square: the greeter has no compositor, so a rounded popup shows black
-     corners behind it. */
   border-radius: 0;
-  padding: 6px;
-  box-shadow: none;
+  padding: 4px;
 }
 
 window.popup,
 window.popup decoration {
   background-color: transparent;
-  box-shadow: none;
   border: 0;
 }
 
 menu menuitem,
 window.popup menu menuitem,
 #user_combobox menu menuitem {
-  min-height: 44px;
+  min-height: 40px;
   margin: 1px 0;
-  padding: 0 16px;
+  padding: 0 12px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 6px;
   color: @login_fg;
   background-color: transparent;
   background-image: none;
-  box-shadow: none;
-  text-shadow: none;
   font-size: 16px;
   font-weight: 400;
 }
@@ -457,7 +428,7 @@ tooltip label {
   border: 1px solid @login_border;
 }
 
-/* ---- :backdrop twins -------------------------------------------------
+/* ---- :backdrop twins ------------------------------------------------
    The greeter window is never focused, so Adwaita applies :backdrop rules
    that grey out every colour above. Each coloured element repeats here. */
 window:backdrop,
@@ -475,7 +446,6 @@ window:backdrop,
   background-color: transparent;
   background-image: none;
   border: 0;
-  box-shadow: none;
 }
 
 entry:backdrop,
@@ -486,7 +456,6 @@ entry:backdrop,
   background-color: @login_field;
   background-image: none;
   border: 1px solid @login_border;
-  box-shadow: none;
 }
 
 entry:backdrop:focus,
@@ -496,54 +465,42 @@ entry:backdrop:focus,
   border-color: @login_accent;
 }
 
-#login_box #login_button,
-#login_box #login_button:backdrop,
-#login_button:backdrop {
+#login_box #login_button:backdrop {
   background-color: @login_accent;
   background-image: none;
   color: @login_onaccent;
   border: 1px solid @login_accent;
-  box-shadow: none;
-  text-shadow: none;
 }
 
-#login_box #login_button:hover,
 #login_box #login_button:hover:backdrop,
-#login_box #login_button:focus:backdrop,
-#login_button:hover:backdrop {
+#login_box #login_button:focus:backdrop {
   background-color: @login_accent_hi;
   border-color: @login_accent_hi;
 }
 
-#login_box #login_button label,
 #login_box #login_button:backdrop label {
   color: @login_onaccent;
 }
 
-#login_box #cancel_button,
 #login_box #cancel_button:backdrop {
   background-color: transparent;
   background-image: none;
-  color: @login_bar;
-  border: 1px solid @login_border_hi;
-  box-shadow: none;
-  text-shadow: none;
+  color: @login_fg;
+  border: 1px solid @login_border;
 }
 
-#login_box #cancel_button:hover,
 #login_box #cancel_button:hover:backdrop,
 #login_box #cancel_button:focus:backdrop {
-  background-color: alpha(@login_accent, 0.12);
-  color: @login_fg;
-  border-color: @login_accent;
+  background-color: @login_hover;
+  border-color: @login_border_hi;
 }
 
-#login_box #cancel_button label,
 #login_box #cancel_button:backdrop label {
   color: inherit;
 }
 
-/* Failed login: GtkInfoBar #greeter_infobar holding #message_label. */
+/* Failed login: GtkInfoBar #greeter_infobar holding #message_label.
+   Flat, same border and radius; the text keeps a readable red. */
 #greeter_infobar,
 #greeter_infobar:backdrop,
 infobar,
@@ -553,14 +510,12 @@ infobar.warning,
 infobar.error,
 infobar.question,
 infobar.other {
-  margin: 8px 24px 0 24px;
+  margin: 12px 0 0 0;
   padding: 0;
-  background-color: rgba(52, 20, 26, 0.92);
+  background-color: @login_field;
   background-image: none;
-  border: 1px solid #7a2e3a;
-  border-radius: 12px;
-  box-shadow: none;
-  text-shadow: none;
+  border: 1px solid @login_border;
+  border-radius: 6px;
 }
 
 #greeter_infobar revealer,
@@ -569,7 +524,6 @@ infobar.other {
   background-color: transparent;
   background-image: none;
   border: 0;
-  box-shadow: none;
 }
 
 #message_label,
@@ -577,26 +531,7 @@ infobar.other {
 #greeter_infobar label,
 #greeter_infobar label:backdrop {
   margin: 10px 16px;
-  color: #ff9aa8;
+  color: @login_fg;
   font-size: 16px;
-  font-weight: 600;
-}
-
-/* ---- feel: pressed states, soft arrow ------------------------------- */
-#login_box #login_button:active,
-#login_box #login_button:active:backdrop {
-  background-color: @login_accent;
-  box-shadow: inset 0 2px 6px alpha(@login_bg, 0.45);
-}
-
-#login_box #cancel_button:active {
-  background-color: alpha(@login_accent, 0.2);
-}
-
-#panel_window menubar > menuitem:active {
-  background-color: alpha(@login_fg, 0.16);
-}
-
-#user_combobox arrow {
-  opacity: 0.55;
+  font-weight: 700;
 }

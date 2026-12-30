@@ -49,6 +49,14 @@ install-greeter-theme:
 	install -Dm644 gtk-greeter.conf                  $(LIGHTDM_DIR)/lightdm-gtk-greeter.conf
 	install -Dm644 dwm-titus-bare.jpg                $(PIXMAPS_DIR)/dwm-titus-bare.jpg
 	install -Dm644 dwm-default-user.png              $(PIXMAPS_DIR)/dwm-default-user.png
+	install -Dm644 dwm-default-user-dark.png         $(PIXMAPS_DIR)/dwm-default-user-dark.png
+	# Same font as the Quickshell bar. Optional: without it the CSS falls back to Cantarell.
+	f=$$(getent passwd '$(GREETER_THEME_OWNER)' | cut -d: -f6)/.local/share/fonts/Meslo; \
+	if [ -f "$$f/MesloLGSNerdFontMono-Regular.ttf" ]; then \
+		install -Dm644 "$$f/MesloLGSNerdFontMono-Regular.ttf" $(DESTDIR)/usr/local/share/fonts/dwm-titus/MesloLGSNerdFontMono-Regular.ttf; \
+		install -Dm644 "$$f/MesloLGSNerdFontMono-Bold.ttf" $(DESTDIR)/usr/local/share/fonts/dwm-titus/MesloLGSNerdFontMono-Bold.ttf; \
+		[ -n "$(DESTDIR)" ] || { fc-cache -f /usr/local/share/fonts/dwm-titus >/dev/null 2>&1 || true; restorecon -R /usr/local/share/fonts/dwm-titus >/dev/null 2>&1 || true; }; \
+	fi
 	install -Dm644 themes/Dwm-login/index.theme      $(THEMES_DIR)/Dwm-login/index.theme
 	install -Dm644 themes/Dwm-login/gtk-3.0/gtk.css  $(THEMES_DIR)/Dwm-login/gtk-3.0/gtk.css
 	# lightdm-gtk-greeter loads its own CSS above theme priority; the greeter
