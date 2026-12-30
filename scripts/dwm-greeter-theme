@@ -51,6 +51,11 @@ def readable(fg, bg):
     return '#000000' if lum(bg) > .179 else '#ffffff'
 
 
+def contrast(a, b):
+    hi, lo = max(lum(a), lum(b)), min(lum(a), lum(b))
+    return (hi + .05) / (lo + .05)
+
+
 def palette(t):
     bg, fg, acc = t['term_bg'], t['term_fg'], t['selbordercolor']
     dark = t.get('dark_mode', True) is not False
@@ -59,7 +64,7 @@ def palette(t):
         muted=mix(fg, bg, .45), field=mix(bg, fg, .07), border=mix(bg, fg, .18),
         border_hi=mix(bg, acc, .55), hover=mix(bg, fg, .13),
         accent_hi=mix(acc, '#ffffff' if dark else '#000000', .22),
-        bar=mix(fg, bg, .15), onaccent=readable(bg, acc),
+        bar=fg if contrast(fg, bg) >= 7 else ('#000000' if lum(bg) > .179 else '#ffffff'), onaccent=readable(bg, acc),
         blobs=[(.15, .20, .55, acc, .50), (.85, .15, .50, t.get('term_color5', acc), .40),
                (.70, .95, .60, t.get('term_color6', acc), .26), (.05, .95, .45, t.get('term_color4', acc), .40)])
 
@@ -70,22 +75,36 @@ def css(p):
         '@define-color login_%s %s;\n' % (n, p[n]) for n in names)
 
 
+def pixel(p, blobs, base, k, scale, x, y):
+    px, py = x / W, y / W
+    c = base[:]
+    for cx, cy, r, col, a in blobs:
+        m = min(a * 1.15 * scale, .9) * math.exp(-((px - cx) ** 2 + (py - cy) ** 2) / (r * r * .5))
+        c = [u * (1 - m) + v * m for u, v in zip(c, col)]
+    return [v * k for v in c]
+
+
 def mesh(p):
     rng = random.Random(7)
     base = rgb(p['bg'])
     blobs = [(cx, cy * H / W, r, rgb(c), a) for cx, cy, r, c, a in p['blobs']]
-    k = .66 if p['dark'] else .9
+    k = .66 if p['dark'] else 1.0
+    # The bottom bar text sits on the wallpaper: fade the blobs until the worst
+    # pixel in the bottom strip gives the bar color at least 5.5:1 (margin over WCAG AA 4.5 for grain and scaling).
+    # The strip is the bottom 15%: the greeter crops 16:10 screens a little.
+    scale = 1.0
+    for _ in range(10):
+        worst = min(contrast(p['bar'], hexc(pixel(p, blobs, base, k, scale, x, y)))
+                    for y in range(int(H * .85), H, 6) for x in range(0, W, 8))
+        if worst >= 5.5:
+            break
+        scale *= .6
     rows = []
     for y in range(H):
         row = bytearray([0])
         for x in range(W):
-            px, py = x / W, y / W
-            c = base[:]
-            for cx, cy, r, col, a in blobs:
-                m = min(a * 1.15, .9) * math.exp(-((px - cx) ** 2 + (py - cy) ** 2) / (r * r * .5))
-                c = [u * (1 - m) + v * m for u, v in zip(c, col)]
             n = rng.gauss(0, 2.2)
-            row += bytes(max(0, min(255, int(v * k + n))) for v in c)
+            row += bytes(max(0, min(255, int(v + n))) for v in pixel(p, blobs, base, k, scale, x, y))
         rows.append(bytes(row))
     raw = zlib.compress(b''.join(rows), 6)
 

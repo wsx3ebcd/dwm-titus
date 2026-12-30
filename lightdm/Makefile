@@ -54,6 +54,8 @@ install-greeter-theme:
 	# lightdm-gtk-greeter loads its own CSS above theme priority; the greeter
 	# user's gtk.css has user priority, so the dwm-titus look wins.
 	install -Dm644 themes/Dwm-login/gtk-3.0/gtk.css  $(LIGHTDM_HOME)/.config/gtk-3.0/gtk.css
+	# Stock greeter fallback: its user tooltip is a black box without a compositor.
+	install -Dm644 greeter-settings.ini              $(LIGHTDM_HOME)/.config/gtk-3.0/settings.ini
 
 # Personal photo (dev only): AccountsService icon for one user, others get the
 # dwm logo from default-user-image.

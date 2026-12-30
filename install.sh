@@ -774,11 +774,33 @@ else
 	ok "LightDM installed and enabled."
 fi
 
+# Build and install the patched lightdm-gtk (round photo, no user tooltip,
+# centered user row). Optional: on any failure the stock greeter stays and the
+# login screen still works, only without those touches.
+install_patched_greeter() {
+	local rpmfile
+	if rpm -q lightdm-gtk 2>/dev/null | grep -q '\.dwm[0-9]'; then
+		return 0
+	fi
+	info "Building the patched LightDM greeter (takes about a minute)..."
+	if sudo dnf install -y rpm-build dnf-plugins-core &&
+		sudo dnf builddep -y lightdm-gtk &&
+		make -s -C "$REPO_DIR/lightdm" build-greeter >/dev/null &&
+		rpmfile=$(find "${TOPDIR:-$HOME/rpmbuild-dwm-greeter}/RPMS" -name 'lightdm-gtk-*.dwm*.rpm' ! -name '*debug*' 2>/dev/null | head -n 1) &&
+		[[ -f $rpmfile ]] &&
+		sudo dnf install -y --allowerasing "$rpmfile"; then
+		ok "Patched LightDM greeter installed."
+	else
+		warn "Patched greeter build failed; keeping the stock greeter (login still works)."
+	fi
+}
+
 # ── LightDM greeter config ───────────────────────────────
 if [[ $currentdm == "lightdm" ]]; then
 	info "Deploying LightDM GTK Greeter config..."
 	# The config selects lightdm-gtk-greeter; an existing LightDM may lack it.
 	rpm -q lightdm-gtk &>/dev/null || sudo dnf install -y lightdm-gtk
+	install_patched_greeter
 	install_lightdm_config
 	ok "LightDM config deployed."
 fi
