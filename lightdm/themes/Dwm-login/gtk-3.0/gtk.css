@@ -28,6 +28,42 @@ window {
   color: @login_fg;
 }
 
+/* Adwaita paints hover/focus/active with background-image (solid #373737),
+   an inset blue focus ring (box-shadow) and a dotted outline. Those states
+   out-rank plain rules, so every state names the ids and resets all three. */
+entry,
+entry:hover,
+entry:focus,
+entry:backdrop,
+button,
+button:hover,
+button:focus,
+button:active,
+button:backdrop,
+button:hover:backdrop,
+button:focus:backdrop,
+#user_combobox button,
+#user_combobox button:hover,
+#user_combobox button:focus,
+#user_combobox button:active,
+#panel_window menubar > menuitem,
+#panel_window menubar > menuitem:hover,
+#panel_window menubar > menuitem:focus,
+#panel_window menubar > menuitem:active,
+#panel_window menubar > menuitem:selected,
+menu menuitem,
+menu menuitem:hover,
+menu menuitem:focus,
+menu menuitem:active,
+menu menuitem:selected {
+  background-image: none;
+  box-shadow: none;
+  outline: none;
+  outline-width: 0;
+  text-shadow: none;
+  -gtk-icon-shadow: none;
+}
+
 /* No card: controls sit on the flat background. */
 #login_window,
 #login_window.background,
@@ -172,8 +208,10 @@ button {
 }
 
 button:hover,
-button:focus {
+button:focus,
+button:active {
   background-color: @login_hover;
+  color: @login_fg;
   border-color: @login_border_hi;
 }
 
@@ -210,8 +248,10 @@ button label {
 }
 
 #login_box #login_button:hover,
-#login_box #login_button:focus {
+#login_box #login_button:focus,
+#login_box #login_button:active {
   background-color: @login_accent_hi;
+  color: @login_onaccent;
   border-color: @login_accent_hi;
 }
 
@@ -228,7 +268,9 @@ button label {
 }
 
 #login_box #cancel_button:hover,
-#login_box #cancel_button:focus {
+#login_box #cancel_button:focus,
+#login_box #cancel_button:active {
+  color: @login_fg;
   background-color: @login_hover;
   border-color: @login_border_hi;
 }
@@ -384,6 +426,7 @@ window.popup menu menuitem:hover,
 menu menuitem:disabled,
 menu menuitem:disabled label {
   color: @login_muted;
+  opacity: 0.6;
 }
 
 /* Scroll arrows at the menu ends: invisible. */
