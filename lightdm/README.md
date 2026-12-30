@@ -24,6 +24,20 @@ The Fedora installer uses `lightdm-gtk-greeter` (package `lightdm-gtk`).
 `lightdm-gtk-greeter` loads its own CSS above theme priority. The copy in the
 greeter user's `~/.config/gtk-3.0/gtk.css` has user priority, so it wins.
 
+## Theme following
+
+The login colors and wallpaper follow the active dwm-titus theme.
+`scripts/dwm-greeter-theme` (run at the end of `theme-apply.sh`, detached)
+writes `theme.css` (palette `@define-color` names) and `bg.png` (mesh
+gradient) to `/var/lib/lightdm/dwm-theme/`. That directory is owned by the
+desktop user (made by `make install-greeter-theme`), so no privilege is used
+on a theme change; the greeter only reads it. `gtk.css` imports `theme.css`.
+If either file is missing or broken, GTK skips it: the built-in palette stays
+and login keeps working (a missing `bg.png` gives a plain black background).
+SELinux: files inherit `xdm_var_lib_t` from the directory; `install.sh` runs
+`restorecon` on it. `greeter-patch/look.patch` (round photo, centered user
+row, "Password" placeholder, no user tooltip) needs the patched RPM build.
+
 ## Install
 
 The main `install.sh` handles this automatically. To apply manually:

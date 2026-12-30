@@ -584,8 +584,8 @@ install_lightdm_config() {
 			/usr/share/pixmaps/dwm-titus.jpg \
 			/usr/share/pixmaps/dwm-titus-logo.png \
 			/usr/share/pixmaps/dwm-titus-bare.jpg \
-			/usr/share/pixmaps/dwm-titus-user.png
-		sudo restorecon -R /usr/share/themes/Dwm-login /var/lib/lightdm/.config
+			/usr/share/pixmaps/dwm-default-user.png
+		sudo restorecon -R /usr/share/themes/Dwm-login /var/lib/lightdm/.config /var/lib/lightdm/dwm-theme
 	fi
 	if getent passwd lightdm >/dev/null; then
 		sudo chown -R lightdm:lightdm /var/lib/lightdm/.config
@@ -777,6 +777,8 @@ fi
 # ── LightDM greeter config ───────────────────────────────
 if [[ $currentdm == "lightdm" ]]; then
 	info "Deploying LightDM GTK Greeter config..."
+	# The config selects lightdm-gtk-greeter; an existing LightDM may lack it.
+	rpm -q lightdm-gtk &>/dev/null || sudo dnf install -y lightdm-gtk
 	install_lightdm_config
 	ok "LightDM config deployed."
 fi

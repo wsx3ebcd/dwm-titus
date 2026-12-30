@@ -7,6 +7,7 @@ THEMES_DIR = $(DESTDIR)/usr/share/themes
 LIGHTDM_HOME = $(DESTDIR)/var/lib/lightdm
 ACCOUNTS_DIR = $(DESTDIR)/var/lib/AccountsService
 USER ?= rahul
+GREETER_THEME_OWNER ?= $(or $(SUDO_USER),root)
 LIGHTDM_SEAT_SECTION ?= Seat:*
 LIGHTDM_GREETER_SESSION ?= lightdm-gtk-greeter
 LIGHTDM_USER_SESSION ?= dwm
@@ -40,6 +41,11 @@ install:
 	$(MAKE) --no-print-directory install-greeter-theme
 
 install-greeter-theme:
+	# Generated theme files live in a directory owned by the desktop user, so
+	# theme-apply can refresh them without privilege. The greeter only reads.
+	install -d -m 755 $(LIGHTDM_HOME)/dwm-theme
+	python3 ../scripts/dwm-greeter-theme --themes ../config/themes.toml --out $(LIGHTDM_HOME)/dwm-theme
+	[ -n "$(DESTDIR)" ] || chown -R $(GREETER_THEME_OWNER):$(GREETER_THEME_OWNER) $(LIGHTDM_HOME)/dwm-theme
 	install -Dm644 gtk-greeter.conf                  $(LIGHTDM_DIR)/lightdm-gtk-greeter.conf
 	install -Dm644 dwm-titus-bare.jpg                $(PIXMAPS_DIR)/dwm-titus-bare.jpg
 	install -Dm644 dwm-default-user.png              $(PIXMAPS_DIR)/dwm-default-user.png

@@ -1,0 +1,116 @@
+--- a/src/lightdm-gtk-greeter.c	2026-12-30 19:11:50.551630183 +0530
++++ b/src/lightdm-gtk-greeter.c	2026-12-30 19:12:02.558546158 +0530
+@@ -162,6 +162,28 @@
+ static void set_message_label (LightDMMessageType type, const gchar *text);
+ 
+ /* User image */
++
++#define USER_IMAGE_SIZE 112
++
++/* Crop a pixbuf to a circle. The ring is drawn by CSS on #user_image. */
++static GdkPixbuf *
++round_pixbuf (GdkPixbuf *src)
++{
++    cairo_surface_t *surface;
++    cairo_t *cr;
++    GdkPixbuf *out;
++
++    surface = cairo_image_surface_create (CAIRO_FORMAT_ARGB32, USER_IMAGE_SIZE, USER_IMAGE_SIZE);
++    cr = cairo_create (surface);
++    cairo_arc (cr, USER_IMAGE_SIZE / 2.0, USER_IMAGE_SIZE / 2.0, USER_IMAGE_SIZE / 2.0, 0, 2 * G_PI);
++    cairo_clip (cr);
++    gdk_cairo_set_source_pixbuf (cr, src, 0, 0);
++    cairo_paint (cr);
++    out = gdk_pixbuf_get_from_surface (surface, 0, 0, USER_IMAGE_SIZE, USER_IMAGE_SIZE);
++    cairo_destroy (cr);
++    cairo_surface_destroy (surface);
++    return out;
++}
+ static GdkPixbuf *default_user_pixbuf = NULL;
+ static gchar *default_user_icon = NULL;
+ static void set_user_image (const gchar *username);
+@@ -813,10 +835,12 @@
+         path = lightdm_user_get_image (user);
+         if (path)
+         {
+-            image = gdk_pixbuf_new_from_file_at_scale (path, 80, 80, FALSE, &error);
++            image = gdk_pixbuf_new_from_file_at_scale (path, USER_IMAGE_SIZE, USER_IMAGE_SIZE, FALSE, &error);
+             if (image)
+             {
+-                gtk_image_set_from_pixbuf (GTK_IMAGE (user_image), image);
++                GdkPixbuf *round = round_pixbuf (image);
++                gtk_image_set_from_pixbuf (GTK_IMAGE (user_image), round);
++                g_object_unref (round);
+                 g_object_unref (image);
+                 return;
+             }
+@@ -829,7 +853,11 @@
+     }
+ 
+     if (default_user_pixbuf)
+-        gtk_image_set_from_pixbuf (GTK_IMAGE (user_image), default_user_pixbuf);
++    {
++        GdkPixbuf *round = round_pixbuf (default_user_pixbuf);
++        gtk_image_set_from_pixbuf (GTK_IMAGE (user_image), round);
++        g_object_unref (round);
++    }
+     else
+         gtk_image_set_from_icon_name (GTK_IMAGE (user_image), default_user_icon, GTK_ICON_SIZE_DIALOG);
+ }
+@@ -2412,7 +2440,6 @@
+         set_language (lightdm_language_get_code (lightdm_get_language ()));
+         set_session (lightdm_greeter_get_default_session_hint (ldm));
+     }
+-    gtk_widget_set_tooltip_text (GTK_WIDGET (user_combo), user_tooltip);
+     start_authentication (username);
+     g_free (user_tooltip);
+ }
+@@ -3148,7 +3175,7 @@
+             }
+             else
+             {
+-                default_user_pixbuf = gdk_pixbuf_new_from_file_at_scale (value, 80, 80, FALSE, &error);
++                default_user_pixbuf = gdk_pixbuf_new_from_file_at_scale (value, USER_IMAGE_SIZE, USER_IMAGE_SIZE, FALSE, &error);
+                 if (!default_user_pixbuf)
+                 {
+                     g_warning ("Failed to load default user image: %s", error->message);
+--- a/src/lightdm-gtk-greeter.glade	2026-12-30 19:11:50.554713106 +0530
++++ b/src/lightdm-gtk-greeter.glade	2026-12-30 19:11:50.576156778 +0530
+@@ -396,7 +396,7 @@
+                         <property name="name">user_image</property>
+                         <property name="visible">True</property>
+                         <property name="can_focus">False</property>
+-                        <property name="pixel_size">80</property>
++                        <property name="pixel_size">112</property>
+                         <property name="icon_name">avatar-default</property>
+                       </object>
+                     </child>
+@@ -419,7 +419,9 @@
+                     <signal name="changed" handler="user_combobox_active_changed_cb" swapped="no"/>
+                     <signal name="key-press-event" handler="user_combo_key_press_cb" swapped="no"/>
+                     <child>
+-                      <object class="GtkCellRendererText" id="cellrenderertext1"/>
++                      <object class="GtkCellRendererText" id="cellrenderertext1">
++                        <property name="xalign">0.5</property>
++                      </object>
+                       <attributes>
+                         <attribute name="text">1</attribute>
+                         <attribute name="weight">2</attribute>
+@@ -437,7 +439,7 @@
+                     <property name="can_focus">True</property>
+                     <property name="hexpand">True</property>
+                     <property name="invisible_char">•</property>
+-                    <property name="placeholder_text" translatable="yes">Enter your username</property>
++                    <property name="placeholder_text" translatable="yes">Username</property>
+                     <signal name="focus-out-event" handler="username_focus_out_cb" swapped="no"/>
+                     <signal name="key-press-event" handler="username_key_press_cb" swapped="no"/>
+                   </object>
+@@ -458,7 +460,7 @@
+                     <property name="invisible_char">•</property>
+                     <property name="primary_icon_activatable">False</property>
+                     <property name="secondary_icon_activatable">False</property>
+-                    <property name="placeholder_text" translatable="yes">Enter your password</property>
++                    <property name="placeholder_text" translatable="yes">Password</property>
+                     <signal name="activate" handler="login_cb" swapped="no"/>
+                     <signal name="key-press-event" handler="password_key_press_cb" swapped="no"/>
+                   </object>

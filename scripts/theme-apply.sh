@@ -1409,4 +1409,13 @@ if [[ $TRANSACTIONAL_APPLY == 0 && -n ${DISPLAY:-} ]] && command -v picom &>/dev
 	fi
 fi
 
+# LightDM greeter palette and wallpaper for the next login. Best effort and
+# detached, so it never delays or fails a theme change.
+if [[ $RUNTIME_ONLY == 0 && $TRANSACTIONAL_APPLY == 0 && -d /var/lib/lightdm/dwm-theme ]]; then
+	GREETER_THEME_HELPER=${DWM_APPEARANCE_GREETER_HELPER:-$script_dir/dwm-greeter-theme}
+	if [[ -x $GREETER_THEME_HELPER ]]; then
+		(setsid "$GREETER_THEME_HELPER" --themes "$THEMES_FILE" >/dev/null 2>&1 &) || true
+	fi
+fi
+
 echo "theme-apply: applied theme '$THEME_NAME'"

@@ -95,6 +95,7 @@ INSTALL_COMMANDS = dwm-clipboard-observer \
 	scripts/protonrestart \
 	scripts/theme-apply.sh \
 	scripts/dwm-cursor-reload \
+	scripts/dwm-greeter-theme \
 	scripts/webapp-create \
 	scripts/webapp-launch \
 	scripts/xdg-enable-autostart.sh \

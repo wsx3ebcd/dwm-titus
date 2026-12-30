@@ -1,11 +1,20 @@
 @import url("resource:///org/gtk/libgtk/theme/Adwaita/gtk-dark.css");
 
+/* Safe built-in palette. The active dwm-titus theme overrides these names
+   through theme.css, written by scripts/dwm-greeter-theme. If that file is
+   missing or broken, GTK skips it and this look stays. */
 @define-color login_bg #0f151d;
 @define-color login_fg #e5eaf0;
 @define-color login_muted #8997aa;
 @define-color login_field #111923;
 @define-color login_border #263445;
 @define-color login_accent #5e9cff;
+@define-color login_border_hi @login_border_hi;
+@define-color login_hover @login_hover;
+@define-color login_accent_hi @login_accent_hi;
+@define-color login_bar @login_bar;
+@define-color login_onaccent #0f151d;
+@import url("file:///var/lib/lightdm/dwm-theme/theme.css");
 
 window {
   color: @login_fg;
@@ -36,10 +45,18 @@ window {
    and the no-avatar case keep the same edges. */
 #user_image,
 #user_image_border {
-  min-width: 80px;
-  min-height: 80px;
+  min-width: 112px;
+  min-height: 112px;
   margin: 0;
   padding: 0;
+}
+
+/* Round photo (cropped in the patched greeter) with a thin accent ring. */
+#user_image {
+  padding: 3px;
+  border: 2px solid @login_accent;
+  border-radius: 50%;
+  background-color: transparent;
 }
 
 #user_combobox,
@@ -72,7 +89,7 @@ window {
 
 #user_combobox:hover,
 #user_combobox button:hover {
-  background-color: rgba(255, 255, 255, 0.06);
+  background-color: alpha(@login_fg, 0.07);
   border-radius: 12px;
 }
 
@@ -107,7 +124,7 @@ entry:hover,
 #username_entry:hover,
 #password_entry:hover,
 #prompt_entry:hover {
-  border-color: #4a6382;
+  border-color: @login_border_hi;
 }
 
 entry:focus,
@@ -115,7 +132,7 @@ entry:focus,
 #password_entry:focus,
 #prompt_entry:focus {
   border-color: @login_accent;
-  box-shadow: 0 0 0 1px rgba(94, 156, 255, 0.35);
+  box-shadow: 0 0 14px alpha(@login_accent, 0.22);
 }
 
 /* Vertical rhythm, top to bottom: picker, username, password, buttons.
@@ -143,8 +160,8 @@ entry:focus,
 }
 
 entry selection {
-  background-color: rgba(94, 156, 255, 0.4);
-  color: #ffffff;
+  background-color: alpha(@login_accent, 0.4);
+  color: @login_fg;
 }
 
 button {
@@ -161,7 +178,7 @@ button {
 
 button:hover,
 button:focus {
-  background-color: #182433;
+  background-color: @login_hover;
   border-color: @login_accent;
 }
 
@@ -175,7 +192,7 @@ button label {
   padding: 0 34px;
   font-size: 17px;
   background-color: @login_accent;
-  color: @login_bg;
+  color: @login_onaccent;
   border-color: @login_accent;
   font-weight: 600;
 }
@@ -213,20 +230,20 @@ button label {
 
 #login_box #cancel_button:hover,
 #login_box #cancel_button:focus {
-  background-color: rgba(94, 156, 255, 0.08);
+  background-color: alpha(@login_accent, 0.08);
   color: @login_fg;
   border-color: @login_accent;
 }
 
 #login_button:hover,
 #login_button:focus {
-  background-color: #7aaeff;
-  border-color: #7aaeff;
+  background-color: @login_accent_hi;
+  border-color: @login_accent_hi;
 }
 
 #login_button label {
   font-size: 17px;
-  color: @login_bg;
+  color: @login_onaccent;
 }
 
 /* Bottom bar: fully transparent. The live greeter window is unfocused, so
@@ -292,7 +309,7 @@ button label {
   min-height: 48px;
   border: 0;
   border-radius: 0;
-  color: #c4ceda;
+  color: @login_bar;
   background-color: transparent;
   background-image: none;
   box-shadow: none;
@@ -304,8 +321,8 @@ button label {
 #panel_window menubar > menuitem:focus,
 #panel_window menubar > menuitem:active,
 #panel_window menubar > menuitem:selected {
-  color: #ffffff;
-  background-color: rgba(255, 255, 255, 0.08);
+  color: @login_fg;
+  background-color: alpha(@login_fg, 0.09);
   border-radius: 12px;
 }
 
@@ -334,7 +351,7 @@ menu,
 window.popup menu,
 #user_combobox menu,
 #user_combobox window.popup menu {
-  background-color: @login_bg;
+  background-color: @login_onaccent;
   background-image: none;
   color: @login_fg;
   border: 1px solid @login_border;
@@ -387,8 +404,8 @@ menu menuitem:selected,
 window.popup menu menuitem:hover,
 #user_combobox menu menuitem:hover,
 #user_combobox menu menuitem:selected {
-  background-color: #182433;
-  color: #ffffff;
+  background-color: @login_hover;
+  color: @login_fg;
 }
 
 menu menuitem:disabled,
@@ -482,7 +499,7 @@ entry:backdrop:focus,
 #login_button:backdrop {
   background-color: @login_accent;
   background-image: none;
-  color: @login_bg;
+  color: @login_onaccent;
   border: 1px solid @login_accent;
   box-shadow: none;
   text-shadow: none;
@@ -492,21 +509,21 @@ entry:backdrop:focus,
 #login_box #login_button:hover:backdrop,
 #login_box #login_button:focus:backdrop,
 #login_button:hover:backdrop {
-  background-color: #7aaeff;
-  border-color: #7aaeff;
+  background-color: @login_accent_hi;
+  border-color: @login_accent_hi;
 }
 
 #login_box #login_button label,
 #login_box #login_button:backdrop label {
-  color: @login_bg;
+  color: @login_onaccent;
 }
 
 #login_box #cancel_button,
 #login_box #cancel_button:backdrop {
   background-color: transparent;
   background-image: none;
-  color: #c4ceda;
-  border: 1px solid #4a6382;
+  color: @login_bar;
+  border: 1px solid @login_border_hi;
   box-shadow: none;
   text-shadow: none;
 }
@@ -514,8 +531,8 @@ entry:backdrop:focus,
 #login_box #cancel_button:hover,
 #login_box #cancel_button:hover:backdrop,
 #login_box #cancel_button:focus:backdrop {
-  background-color: rgba(94, 156, 255, 0.12);
-  color: #ffffff;
+  background-color: alpha(@login_accent, 0.12);
+  color: @login_fg;
   border-color: @login_accent;
 }
 
@@ -561,4 +578,23 @@ infobar.other {
   color: #ff9aa8;
   font-size: 16px;
   font-weight: 600;
+}
+
+/* ---- feel: pressed states, soft arrow ------------------------------- */
+#login_box #login_button:active,
+#login_box #login_button:active:backdrop {
+  background-color: @login_accent;
+  box-shadow: inset 0 2px 6px alpha(@login_bg, 0.45);
+}
+
+#login_box #cancel_button:active {
+  background-color: alpha(@login_accent, 0.2);
+}
+
+#panel_window menubar > menuitem:active {
+  background-color: alpha(@login_fg, 0.16);
+}
+
+#user_combobox arrow {
+  opacity: 0.55;
 }
