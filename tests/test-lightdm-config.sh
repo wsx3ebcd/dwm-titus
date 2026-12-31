@@ -35,8 +35,8 @@ grep -Fqx 'theme-name=Dwm-login' "$gtk_conf"
 grep -Fqx 'panel-position=bottom' "$gtk_conf"
 grep -Fqx 'indicators=~host;~spacer;~session;~clock;~power' "$gtk_conf"
 grep -Fqx 'clock-format=%-I:%M %p  ·  %a %d %b' "$gtk_conf"
-grep -Fqx 'background=/usr/share/pixmaps/dwm-titus-bare.jpg' "$gtk_conf"
-grep -Fqx 'default-user-image=/usr/share/pixmaps/dwm-default-user.png' "$gtk_conf"
+grep -Fqx 'background=/var/lib/lightdm/dwm-theme/bg.png' "$gtk_conf"
+grep -Fqx 'default-user-image=/var/lib/lightdm/dwm-theme/avatar.png' "$gtk_conf"
 for f in \
 	usr/share/pixmaps/dwm-titus-bare.jpg \
 	usr/share/pixmaps/dwm-default-user.png \
@@ -60,18 +60,18 @@ grep -Fq '#panel_window menubar > separator,' "$css"
 for id in '#user_image_border' '#user_combobox' '#username_entry' '#password_entry' '#login_button'; do
 	grep -Fq "$id" "$css"
 done
-grep -Fq 'font-size: 23px' "$css"
-grep -Fq 'font-size: 46px' "$css"
+grep -Fq 'font-size: 26px' "$css"
+grep -Fq 'font-size: 24px' "$css"
+grep -Fq '@define-color placeholder_text_color @login_hint' "$css"
 grep -Fq '#password_entry:hover' "$css"
 grep -Fq '#login_box #login_button:backdrop' "$css"
 grep -Fq '#login_box #cancel_button:backdrop' "$css"
 grep -Fq '#greeter_infobar' "$css"
-grep -Fq 'margin: 0 0 8px 0' "$css"
 grep -Fq '#user_combobox button:hover' "$css"
 grep -Fq '#user_combobox menu menuitem' "$css"
-grep -Fq 'min-height: 44px' "$css"
+grep -Fq 'min-height: 52px' "$css"
 grep -Fq '#login_box #cancel_button' "$css"
-grep -Fq 'margin: 14px 0 0 268px' "$css"
+grep -Fq 'border-bottom: 2px solid @login_border' "$css"
 # Photo is not a default; only install-user-avatar places it.
 test ! -e "$fedora_stage/usr/share/pixmaps/dwm-titus-user.png"
 make -C "$repo/lightdm" --no-print-directory DESTDIR="$work/av" USER=rahul install-user-avatar >/dev/null
@@ -84,5 +84,13 @@ test "$(grep -c '^Icon=' "$work/av/var/lib/AccountsService/users/rahul")" = 1
 patch_file="$repo/lightdm/greeter-patch/avatar-on-top.patch"
 grep -Fq '+                    <property name="top_attach">3</property>' "$patch_file"
 bash -n "$repo/lightdm/greeter-patch/build-greeter.sh"
+
+# install-app-themes and uninstall-files must spare the greeter theme Dwm-login.
+if grep -Fq 'rm -rf "${DESTDIR}${DATADIR}/themes/"Dwm-*' "$repo/Makefile"; then
+	echo 'Makefile removes Dwm-login with Dwm-*' >&2
+	exit 1
+fi
+grep -Fq 'Dwm-login ] || rm -rf' "$repo/Makefile"
+grep -Fq 'Patch5: *menubar.patch' "$repo/lightdm/greeter-patch/build-greeter.sh"
 
 printf 'LightDM config rendering: PASS\n'

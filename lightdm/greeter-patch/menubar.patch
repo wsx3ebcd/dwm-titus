@@ -1,0 +1,67 @@
+--- a/src/greetermenubar.c	2020-06-23 04:34:09.000000000 +0530
++++ b/src/greetermenubar.c	2026-12-31 18:09:03.513169382 +0530
+@@ -13,6 +13,8 @@
+ #include "greetermenubar.h"
+ 
+ static void greeter_menu_bar_size_allocate(GtkWidget* widget, GtkAllocation* allocation);
++static gboolean greeter_menu_bar_draw(GtkWidget* widget, cairo_t* cr);
++static void greeter_menu_bar_insert(GtkMenuShell* shell, GtkWidget* child, gint position);
+ 
+ G_DEFINE_TYPE(GreeterMenuBar, greeter_menu_bar, GTK_TYPE_MENU_BAR);
+ 
+@@ -21,6 +23,55 @@
+ {
+ 	GtkWidgetClass* widget_class = GTK_WIDGET_CLASS(klass);
+ 	widget_class->size_allocate = greeter_menu_bar_size_allocate;
++	widget_class->draw = greeter_menu_bar_draw;
++	GTK_MENU_SHELL_CLASS(klass)->insert = greeter_menu_bar_insert;
++}
++
++/* size_allocate above never allocates the CSS gadget of the stock GtkMenuBar,
++ * so the stock draw warns "negative dimensions" on every redraw. Draw the
++ * background and the children here instead of calling the stock draw. */
++typedef struct { GtkWidget* bar; cairo_t* cr; } DrawData;
++
++static void
++draw_child_cb(GtkWidget* child, gpointer data)
++{
++	DrawData* d = data;
++	gtk_container_propagate_draw(GTK_CONTAINER(d->bar), child, d->cr);
++}
++
++static gboolean
++greeter_menu_bar_draw(GtkWidget* widget, cairo_t* cr)
++{
++	DrawData d = { widget, cr };
++	GtkStyleContext* context = gtk_widget_get_style_context(widget);
++	gint w = gtk_widget_get_allocated_width(widget);
++	gint h = gtk_widget_get_allocated_height(widget);
++
++	gtk_render_background(context, cr, 0, 0, w, h);
++	gtk_render_frame(context, cr, 0, 0, w, h);
++	gtk_container_forall(GTK_CONTAINER(widget), draw_child_cb, &d);
++	return FALSE;
++}
++
++/* An inactive GtkMenuBar never sets :hover on its items (it only selects
++ * them while a menu is open), so themes cannot show a hover. Mirror the
++ * pointer into the PRELIGHT state flag. */
++static gboolean
++item_hover_cb(GtkWidget* item, GdkEventCrossing* event, gpointer data)
++{
++	if (event->type == GDK_ENTER_NOTIFY)
++		gtk_widget_set_state_flags(item, GTK_STATE_FLAG_PRELIGHT, FALSE);
++	else
++		gtk_widget_unset_state_flags(item, GTK_STATE_FLAG_PRELIGHT);
++	return FALSE;
++}
++
++static void
++greeter_menu_bar_insert(GtkMenuShell* shell, GtkWidget* child, gint position)
++{
++	GTK_MENU_SHELL_CLASS(greeter_menu_bar_parent_class)->insert(shell, child, position);
++	g_signal_connect(child, "enter-notify-event", G_CALLBACK(item_hover_cb), NULL);
++	g_signal_connect(child, "leave-notify-event", G_CALLBACK(item_hover_cb), NULL);
+ }
+ 
+ static void

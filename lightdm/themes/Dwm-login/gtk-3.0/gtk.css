@@ -12,12 +12,15 @@
 @define-color login_border #4a5a6c;
 @define-color login_accent #81A1C1;
 @define-color login_link #81A1C1;
+@define-color login_hint #A7AEBB;
 @define-color login_border_hi #81A1C1;
 @define-color login_hover #4C566A;
 @define-color login_accent_hi #9db6cf;
 @define-color login_bar #D8DEE9;
 @define-color login_onaccent #2E3440;
 @import url("file:///var/lib/lightdm/dwm-theme/theme.css");
+/* GTK3 draws the entry placeholder ("Password") in this named color. */
+@define-color placeholder_text_color @login_hint;
 
 * {
   font-family: "MesloLGS Nerd Font Mono", "MesloLGS Nerd Font", "MesloLGS NF", Cantarell, sans-serif;
@@ -564,12 +567,21 @@ infobar.warning,
 infobar.error,
 infobar.question,
 infobar.other {
-  margin: 12px 0 0 0;
+  margin: 12px 24px 0 24px; /* the grid gives fields 24px side margins; the bar has none */
   padding: 0;
   background-color: @login_field;
   background-image: none;
   border: 1px solid @login_border;
   border-radius: 6px;
+}
+
+#infobar-action_area,
+#infobar-content_area {
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 
 #greeter_infobar revealer,
@@ -580,12 +592,15 @@ infobar.other {
   border: 0;
 }
 
+/* The box must not widen the 422px column: a proportional 15px font keeps
+   "Your password is incorrect. Please try again." near 340px. */
 #message_label,
 #message_label:backdrop,
 #greeter_infobar label,
 #greeter_infobar label:backdrop {
-  margin: 10px 16px;
+  margin: 10px 12px;
   color: @login_fg;
-  font-size: 16px;
+  font-family: Cantarell, "DejaVu Sans", sans-serif;
+  font-size: 15px;
   font-weight: 700;
 }

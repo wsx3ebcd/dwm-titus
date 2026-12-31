@@ -262,7 +262,8 @@ install-system-files:
 
 install-app-themes:
 	@echo "==> Installing application themes..."
-	rm -rf "${DESTDIR}${DATADIR}/themes/"Dwm-*
+	# Dwm-login is the LightDM greeter theme (lightdm/Makefile installs it); spare it.
+	for d in "${DESTDIR}${DATADIR}/themes/"Dwm-*; do [ "$${d##*/}" = Dwm-login ] || rm -rf "$$d"; done
 	rm -f "${DESTDIR}${DATADIR}/qt5ct/colors/"Dwm-*.conf "${DESTDIR}${DATADIR}/qt6ct/colors/"Dwm-*.conf
 	set -e; for theme in assets/themes/Dwm-*; do \
 		name=$$(basename "$$theme"); \
@@ -421,7 +422,8 @@ uninstall-files:
 	if [ -f "${DESTDIR}${PRIVILEGED_HELPER_DIR}/dwm-dnf-defaults" ]; then \
 		/usr/bin/python3 -I "${DESTDIR}${PRIVILEGED_HELPER_DIR}/dwm-dnf-defaults" uninstall --destdir "${DESTDIR}"; \
 	fi
-	rm -rf "${DESTDIR}${DATADIR}/themes/"Dwm-*
+	# Dwm-login is the LightDM greeter theme (lightdm/Makefile installs it); spare it.
+	for d in "${DESTDIR}${DATADIR}/themes/"Dwm-*; do [ "$${d##*/}" = Dwm-login ] || rm -rf "$$d"; done
 	rm -f "${DESTDIR}${DATADIR}/qt5ct/colors/"Dwm-*.conf "${DESTDIR}${DATADIR}/qt6ct/colors/"Dwm-*.conf
 	rm -f "${DESTDIR}${PREFIX}/bin/dwm" \
 		"${DESTDIR}${MANPREFIX}/man1/dwm.1" \

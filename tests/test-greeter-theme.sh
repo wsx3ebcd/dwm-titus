@@ -22,7 +22,7 @@ d = tomllib.loads(open(repo + '/config/themes.toml').read())
 for n, t in d['theme'].items():
     p = g.palette(t)
     for a, b in (('fg', 'bg'), ('bar', 'bg'), ('link', 'bg'), ('onaccent', 'accent'),
-                 ('onaccent', 'accent_hi'), ('fg', 'hover'), ('fg', 'field')):
+                 ('onaccent', 'accent_hi'), ('fg', 'hover'), ('fg', 'field'), ('hint', 'bg')):
         c = g.contrast(p[a], p[b])
         assert c >= 4.5, '%s %s on %s = %.2f' % (n, a, b, c)
 PY

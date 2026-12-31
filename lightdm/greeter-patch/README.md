@@ -21,3 +21,7 @@ then rebuild when lightdm-gtk changes. Personal build: dev only, never upstream.
 circle), so dots are large at a normal font size and the "Password" hint (drawn
 in the entry font, only while the field is unfocused) stays normal size. A
 greeter built without it still logs in, with small dots.
+
+`menubar.patch` edits `src/greetermenubar.c`: it mirrors the pointer into the
+:hover state of the bottom-bar items (GTK only does that while a menu is open),
+and skips the first draw before allocation (a "negative dimensions" warning).
