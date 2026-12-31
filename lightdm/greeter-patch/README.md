@@ -16,3 +16,8 @@ gobject-introspection-devel, ...).
 The built package has release `...dwm1`. Pin it so updates keep it:
 `sudo dnf versionlock add lightdm-gtk`. Remove the lock to take stock updates,
 then rebuild when lightdm-gtk changes. Personal build: dev only, never upstream.
+
+`look.patch` also sets the password entry `invisible_char` to U+2B24 (a big
+circle), so dots are large at a normal font size and the "Password" hint (drawn
+in the entry font, only while the field is unfocused) stays normal size. A
+greeter built without it still logs in, with small dots.

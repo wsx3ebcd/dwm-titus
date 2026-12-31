@@ -106,7 +106,8 @@
                      <signal name="key-press-event" handler="username_key_press_cb" swapped="no"/>
                    </object>
 @@ -458,7 +460,7 @@
-                     <property name="invisible_char">•</property>
+-                    <property name="invisible_char">•</property>
++                    <property name="invisible_char">⬤</property>
                      <property name="primary_icon_activatable">False</property>
                      <property name="secondary_icon_activatable">False</property>
 -                    <property name="placeholder_text" translatable="yes">Enter your password</property>

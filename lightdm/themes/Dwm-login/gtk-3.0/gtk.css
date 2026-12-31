@@ -11,6 +11,7 @@
 @define-color login_field #434C5E;
 @define-color login_border #4a5a6c;
 @define-color login_accent #81A1C1;
+@define-color login_link #81A1C1;
 @define-color login_border_hi #81A1C1;
 @define-color login_hover #4C566A;
 @define-color login_accent_hi #9db6cf;
@@ -86,21 +87,21 @@ menu menuitem:selected {
 
 /* One column, every user state on the same edges. */
 #login_box {
-  min-width: 440px;
+  min-width: 420px;
 }
 
-/* Photo: round crop (patched greeter), flat plate, one 1px border. */
+/* Photo: round crop (patched greeter), no plate, no border. */
 #user_image,
 #user_image_border {
-  min-width: 112px;
-  min-height: 112px;
+  min-width: 136px;
+  min-height: 136px;
   margin: 0;
   padding: 0;
 }
 
 #user_image {
-  background-color: @login_field;
-  border: 1px solid @login_border;
+  background-color: transparent;
+  border: 0;
   border-radius: 50%;
 }
 
@@ -114,7 +115,7 @@ menu menuitem:selected {
 
 #user_combobox {
   min-height: 48px;
-  margin: 8px 0 0 0;
+  margin: 20px 0 0 0;
   padding: 0;
 }
 
@@ -123,7 +124,7 @@ menu menuitem:selected {
 #user_combobox > box,
 #user_combobox cellview,
 #user_combobox arrow {
-  font-size: 22px;
+  font-size: 26px;
   font-weight: 700;
   color: @login_fg;
   background-image: none;
@@ -133,47 +134,48 @@ menu menuitem:selected {
   text-shadow: none;
 }
 
+/* Hover: the name takes the accent color, no fill. */
 #user_combobox:hover,
 #user_combobox button:hover {
-  background-color: @login_hover;
-  border-radius: 6px;
+  background-color: transparent;
+}
+
+#user_combobox:hover cellview,
+#user_combobox button:hover cellview {
+  color: @login_link;
 }
 
 #user_combobox arrow {
   opacity: 0.6;
 }
 
-/* Fields and buttons: flat surface, 1px border, 6px radius. */
+/* Fields: no box, a 2px underline. Hover and focus recolor the line. */
 entry,
 #username_entry,
 #password_entry,
 #prompt_entry {
-  min-height: 52px;
-  margin: 12px 0 0 0;
-  padding: 0 16px;
-  border-radius: 6px;
+  min-height: 56px;
+  margin: 20px 0 0 0;
+  padding: 0 4px;
+  border-radius: 0;
   background-image: none;
-  background-color: @login_field;
+  background-color: transparent;
   color: @login_fg;
   caret-color: @login_fg;
-  border: 1px solid @login_border;
+  border: 0;
+  border-bottom: 2px solid @login_border;
   font-size: 22px;
 }
 
-/* Password bullets: 3x the text size. */
+/* Password bullets: U+2B24 (set in look.patch) is a big circle at a normal
+   font size. The "Password" hint shows only while the field is unfocused and
+   uses the same font, so a normal size here keeps the hint normal. Without
+   the patched greeter the dots are small but login still works. */
 #password_entry,
 #prompt_entry {
-  font-family: Cantarell, "DejaVu Sans", sans-serif; /* Meslo's bullet glyph is tiny */
-  font-size: 46px;
+  font-family: "DejaVu Sans", Cantarell, sans-serif;
+  font-size: 24px;
   letter-spacing: 6px;
-}
-
-#password_entry placeholder,
-#password_entry text placeholder,
-#prompt_entry placeholder,
-#prompt_entry text placeholder {
-  font-size: 22px;
-  letter-spacing: 0;
 }
 
 /* State rules name the ids too: id rules out-rank plain `entry:state`. */
@@ -181,14 +183,15 @@ entry:hover,
 #username_entry:hover,
 #password_entry:hover,
 #prompt_entry:hover {
-  border-color: @login_border_hi;
+  background-color: transparent;
+  border-bottom-color: @login_link;
 }
 
 entry:focus,
 #username_entry:focus,
 #password_entry:focus,
 #prompt_entry:focus {
-  border-color: @login_accent;
+  border-bottom-color: @login_link;
 }
 
 entry selection {
@@ -220,22 +223,21 @@ button label {
 }
 
 /* Button row (GtkBox box2): the greeter packs Cancel at the START and Log In
-   at the END; CSS cannot change packing. So Cancel gets a fixed left margin
-   that parks it just left of Log In. Math: row = 440 - 2x24 margins = 392.
-   Real widths = min-width + padding 2x16 + border 2: Log In 96 -> 130,
-   Cancel 80 -> 114. 392 - 130 - 16 (gap) - 114 = 132px margin.
-   Change one, change all. Scoped to #login_box: the power dialog has its own
-   #cancel_button. */
+   at the END. Log In fills the 420px column, so Cancel (shown only during a
+   prompt) sits on its own at the left. Scoped to #login_box: the power dialog
+   has its own #cancel_button. */
 #login_box #login_button,
 #login_box #cancel_button {
-  min-height: 44px;
-  margin-top: 16px;
+  min-height: 52px;
+  margin-top: 28px;
   padding: 0 16px;
-  font-size: 16px;
+  font-size: 18px;
+  border-radius: 8px;
 }
 
 #login_box #login_button {
-  min-width: 96px;
+  min-width: 420px;
+  padding: 0;
   font-weight: 700;
   background-color: @login_accent;
   color: @login_onaccent;
@@ -243,7 +245,7 @@ button label {
 }
 
 #login_box #login_button label {
-  font-size: 16px;
+  font-size: 18px;
   color: @login_onaccent;
 }
 
@@ -257,7 +259,7 @@ button label {
 
 #login_box #cancel_button {
   min-width: 80px;
-  margin-left: 132px;
+  margin: 28px 12px 0 0;
   background-color: transparent;
   color: @login_fg;
   border-color: @login_border;
@@ -356,15 +358,16 @@ button label {
 #panel_window menubar > menuitem image,
 #panel_window menubar > menuitem:disabled image {
   color: inherit;
-  -gtk-icon-size: 20px;
   min-width: 20px;
   min-height: 20px;
   -gtk-icon-effect: none;
 }
 
 /* Popup menus: ONE style for the power, session and indicator menus and the
-   user dropdown (a GtkComboBox popup). Flat, 1px border. Square corners: the
-   greeter has no compositor, so a rounded popup shows black corners. */
+   user dropdown (a GtkComboBox popup). Flat, 1px border. Square corners:
+   border-radius 8px was tried on menu and window.popup and GTK 3.24 drew a
+   square border anyway (the popup window has no alpha without a compositor),
+   so radius stays 0. */
 menu,
 .menu,
 window.popup menu,
@@ -496,16 +499,24 @@ entry:backdrop,
 #password_entry:backdrop,
 #prompt_entry:backdrop {
   color: @login_fg;
-  background-color: @login_field;
+  background-color: transparent;
   background-image: none;
-  border: 1px solid @login_border;
+  border: 0;
+  border-bottom: 2px solid @login_border;
+}
+
+entry:backdrop:hover,
+#username_entry:backdrop:hover,
+#password_entry:backdrop:hover,
+#prompt_entry:backdrop:hover {
+  border-bottom-color: @login_link;
 }
 
 entry:backdrop:focus,
 #username_entry:backdrop:focus,
 #password_entry:backdrop:focus,
 #prompt_entry:backdrop:focus {
-  border-color: @login_accent;
+  border-bottom-color: @login_link;
 }
 
 #login_box #login_button:backdrop {
