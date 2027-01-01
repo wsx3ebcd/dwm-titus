@@ -790,6 +790,11 @@ install_patched_greeter() {
 		[[ -f $rpmfile ]] &&
 		sudo dnf install -y --allowerasing "$rpmfile"; then
 		ok "Patched LightDM greeter installed."
+		# Keep a later Fedora lightdm-gtk update from replacing the patched build.
+		# shortcut: pins this exact version, so security updates of lightdm-gtk wait
+		# until you run 'sudo dnf versionlock delete lightdm-gtk' and rebuild.
+		sudo dnf versionlock add lightdm-gtk >/dev/null 2>&1 ||
+			warn "Could not pin lightdm-gtk; a Fedora update may replace the patched greeter."
 	else
 		warn "Patched greeter build failed; keeping the stock greeter (login still works)."
 	fi

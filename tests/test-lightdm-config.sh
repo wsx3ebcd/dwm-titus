@@ -93,4 +93,7 @@ fi
 grep -Fq 'Dwm-login ] || rm -rf' "$repo/Makefile"
 grep -Fq 'Patch5: *menubar.patch' "$repo/lightdm/greeter-patch/build-greeter.sh"
 
+# The patched greeter RPM is pinned so a Fedora update cannot replace it.
+grep -Fq 'dnf versionlock add lightdm-gtk' "$repo/install.sh"
+
 printf 'LightDM config rendering: PASS\n'
