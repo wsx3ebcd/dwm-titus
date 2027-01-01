@@ -44,7 +44,10 @@ install-greeter-theme:
 	# Generated theme files live in a directory owned by the desktop user, so
 	# theme-apply can refresh them without privilege. The greeter only reads.
 	install -d -m 755 $(LIGHTDM_HOME)/dwm-theme
+	# Repo default first (guarantees files), then the owner's active theme over it.
 	python3 ../scripts/dwm-greeter-theme --themes ../config/themes.toml --out $(LIGHTDM_HOME)/dwm-theme
+	u=$$(getent passwd '$(GREETER_THEME_OWNER)' | cut -d: -f6)/.config/dwm-titus/themes.toml; \
+	if [ -f "$$u" ]; then python3 ../scripts/dwm-greeter-theme --themes "$$u" --out $(LIGHTDM_HOME)/dwm-theme; fi
 	[ -n "$(DESTDIR)" ] || chown -R $(GREETER_THEME_OWNER):$(GREETER_THEME_OWNER) $(LIGHTDM_HOME)/dwm-theme
 	install -Dm644 gtk-greeter.conf                  $(LIGHTDM_DIR)/lightdm-gtk-greeter.conf
 	install -Dm644 dwm-titus-bare.jpg                $(PIXMAPS_DIR)/dwm-titus-bare.jpg

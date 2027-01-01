@@ -110,10 +110,17 @@ def flat(p):
 
 def write(path, data):
     fd, tmp = tempfile.mkstemp(dir=path.parent, prefix='.tmp-')  # same dir: keeps the SELinux label
-    with os.fdopen(fd, 'wb') as f:
-        f.write(data)
-    os.chmod(tmp, 0o644)
-    os.replace(tmp, path)
+    try:
+        with os.fdopen(fd, 'wb') as f:
+            f.write(data)
+        os.chmod(tmp, 0o644)
+        os.replace(tmp, path)
+    except BaseException:
+        try:
+            os.unlink(tmp)  # no half file left behind (e.g. disk full)
+        except OSError:
+            pass
+        raise
 
 
 def main():
@@ -137,7 +144,8 @@ def main():
             write(out / 'avatar.png', av.read_bytes())
         write(out / 'theme.css', css(p).encode())  # css last: colors never lead the wallpaper
     except Exception as e:  # never break a theme apply
-        print('dwm-greeter-theme: skipped: %s' % e, file=sys.stderr)
+        print('dwm-greeter-theme: WARNING: could not update the login screen theme in %s: %s. '
+              'The greeter keeps its old look.' % (out, e), file=sys.stderr)
 
 
 if __name__ == '__main__':
